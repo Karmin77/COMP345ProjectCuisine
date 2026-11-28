@@ -50,6 +50,11 @@ python predict.py --ingredients "fish sauce, lime juice, rice vinegar, sugar, ga
    principal axis is baking vs savoury rather than cuisine, and the hardest
    recipes for every method are cuisine-mixed dish types (cakes, desserts,
    drinks, breads; accuracy 0.60-0.66 vs 0.91 in cuisine-pure clusters).
+5. **Does it generalise?** (`scripts/other_embeddings.py`) Three open-source
+   embedders (all-MiniLM-L6-v2, bge-base-en-v1.5, e5-base-v2) are also
+   anisotropic and are also under-fit by the preregistered protocol, so the
+   probing pitfall is general. But even when converged they stay 0.04-0.08
+   macro-F1 below TF-IDF: rivalling TF-IDF is specific to Gemini.
 
 See `report/final_report.pdf` for the full write-up and `results.py` for the numbers.
 
@@ -66,6 +71,7 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | `artifacts/results/` | Preregistered study: `results.json`, summary tables, failure analysis. |
 | `artifacts/why/` | Post-hoc diagnostics: per-fold CSVs and `summary/` tables read by `results.py`. |
 | `artifacts/deeper/` | Unseen-ingredient and embedding-geometry analyses (A1, A2) read by `results.py`. |
+| `artifacts/other_embeddings/` | Geometry, probe results, and summaries for three open-source embedders (the embedding caches themselves are regenerated, not committed). |
 | `report/` | Final report (`final_report.tex/.pdf`), midterm report, figures. |
 | `slides/` | Final presentation (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `node slides/build_slides.js` (needs `npm install pptxgenjs@3.12.0`). |
 | `demo/` | Demo notebooks (offline, read saved artifacts only). |
@@ -136,6 +142,11 @@ Download `train.json` from <https://www.kaggle.com/c/whats-cooking> into
    python scripts/deeper_analysis.py oov                    # A1 unseen/rare-ingredient mechanism
    python scripts/deeper_analysis.py axes                   # A2 principal axes and clusters
    python scripts/deeper_analysis.py figures                # A1/A2 report figure
+   # open-source embedders: embed on a GPU venv with sentence-transformers==3.3.1, then analyse
+   .gpuenv/Scripts/python scripts/other_embeddings.py embed --model bge   # also minilm, e5
+   python scripts/other_embeddings.py geometry --model bge
+   python scripts/other_embeddings.py probes --model bge --fold 0       # folds 0, 1, 2
+   python scripts/other_embeddings.py summary
    ```
 5. **Print everything:** `python results.py`
 6. **Export the demo models:** `python scripts/export_models.py` (writes `models/`).

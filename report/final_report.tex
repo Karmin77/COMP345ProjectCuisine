@@ -17,6 +17,7 @@
 \usepackage{fancyhdr}
 \usepackage{caption}
 \usepackage{multirow}
+\usepackage{wrapfig}
 \graphicspath{{report/figures/}{figures/}}
 
 \definecolor{navy}{HTML}{1B365D}
@@ -56,7 +57,7 @@
 \vspace{-0.6em}
 
 \begin{abstract}
-\noindent We ask whether a frozen foundation-model embedding of a recipe's ingredient list (\texttt{gemini-embedding-001}, 768 dimensions) is a better input than classical \tfidf{} for 20-way cuisine classification when both feed the same linear softmax probe. In the preregistered study (39,774 recipes, three group-aware outer folds, eight training sizes), \tfidf{} wins at full training: \macrof{} $0.705$ vs.\ $0.646$, paired bootstrap difference $-0.059$ $[-0.065,-0.052]$, so the hypothesis that the embedding does not beat \tfidf{} by $0.02$ is supported; fusing the two representations is best ($0.725$). We then investigate \emph{why} the embedding underperforms. Five diagnostic experiments show that the gap is mostly a conditioning problem rather than missing information: Gemini vectors are strongly anisotropic (81\% of each vector's energy lies in one shared mean direction) and every coordinate varies by only $\approx0.009$, so a weight-decayed probe trained with a fixed Adam budget is badly under-fit. Standardising the embedding and fitting the same linear model to convergence lifts it from $0.646$ to $0.711$ (now $+0.006$ $[+0.000,+0.011]$ over \tfidf{}, still below the $0.02$ threshold) and makes it clearly \emph{more} sample-efficient ($0.497$ vs.\ $0.421$ at 2\% training). Dimensionality and non-linearity are not the problem; the embedding's one genuine weakness is that rare signature ingredients are recovered far less reliably from the dense vector (average precision $0.31$ vs.\ $0.62$). The same optimisation-budget issue explains the collapse of probability fusion at small training sizes; with converged probes, probability fusion is the best method ($0.728$). Finally, the embedding's advantage is confined to recipes whose rarest ingredient has little or no training evidence, and the remaining errors concentrate in dish types (desserts, baking, drinks) that the embedding groups across cuisines and whose ingredient lists carry little cuisine signal.
+\noindent We ask whether a frozen foundation-model embedding of a recipe's ingredient list (\texttt{gemini-embedding-001}, 768 dimensions) is a better input than classical \tfidf{} for 20-way cuisine classification when both feed the same linear softmax probe. In the preregistered study (39,774 recipes, three group-aware outer folds, eight training sizes), \tfidf{} wins at full training: \macrof{} $0.705$ vs.\ $0.646$, paired bootstrap difference $-0.059$ $[-0.065,-0.052]$, so the hypothesis that the embedding does not beat \tfidf{} by $0.02$ is supported; fusing the two representations is best ($0.725$). We then investigate \emph{why} the embedding underperforms. Five diagnostic experiments show that the gap is mostly a conditioning problem rather than missing information: Gemini vectors are strongly anisotropic (81\% of each vector's energy lies in one shared mean direction) and every coordinate varies by only $\approx0.009$, so a weight-decayed probe trained with a fixed Adam budget is badly under-fit. Standardising the embedding and fitting the same linear model to convergence lifts it from $0.646$ to $0.711$ (now $+0.006$ $[+0.000,+0.011]$ over \tfidf{}, still below the $0.02$ threshold) and makes it clearly \emph{more} sample-efficient ($0.497$ vs.\ $0.421$ at 2\% training). Dimensionality and non-linearity are not the problem; the embedding's one genuine weakness is that rare signature ingredients are recovered far less reliably from the dense vector (average precision $0.31$ vs.\ $0.62$). The same optimisation-budget issue explains the collapse of probability fusion at small training sizes; with converged probes, probability fusion is the best method ($0.728$). Three open-source embedders show the same probing pitfall, but even when converged they stay $0.04$--$0.08$ below \tfidf{}, so rivalling \tfidf{} is specific to the stronger Gemini model. Finally, the embedding's advantage is confined to recipes whose rarest ingredient has little or no training evidence, and the remaining errors concentrate in dish types (desserts, baking, drinks) that the embedding groups across cuisines and whose ingredient lists carry little cuisine signal.
 \end{abstract}
 
 \section{Problem}
@@ -280,6 +281,27 @@ Feature fusion & 0.491 & \textbf{0.576} & \textbf{0.626} & \textbf{0.666} & 0.69
 \end{tabular}
 \end{table}
 
+\subsection{Does it generalise? Three open-source embedders}
+We repeated E1 and E2 with three open-source sentence embedders run locally on the same ingredient strings and splits: \texttt{all-MiniLM-L6-v2} (384-d), \texttt{bge-base-en-v1.5} and \texttt{e5-base-v2} (768-d, with its recommended \texttt{query:} prefix). Unlike Gemini's 768-d output, all three are L2-normalised, yet all are anisotropic: the shared mean direction carries 49\%, 71\%, and 84\% of the energy (Gemini 81\%) and per-coordinate SDs are 0.014--0.036. Table~\ref{tab:other} shows that the probing trap is general: the preregistered Adam protocol under-fits every embedding (converging gains $+0.04$ to $+0.06$ at 100\% and $+0.13$ to $+0.31$ at 2\%, versus $0.000$ for \tfidf{} at 100\%). The second half of the story is not general: once converged, the open models remain clearly \emph{below} \tfidf{} ($-0.04$ to $-0.08$, all intervals excluding zero) and only tie it at 2\%, whereas Gemini matches it at 100\% and leads by $+0.08$ at 2\%. The size of the shared direction does not predict quality (E5 has the largest share and is the best open model). So under-estimating embeddings through the probe is a common pitfall, while whether a corrected embedding rivals \tfidf{} depends on the embedding model.
+
+\begin{table}[H]
+\centering
+\caption{E1 repeated across embedders: test \macrof{} with the preregistered Adam protocol $\rightarrow$ standardised and converged (mean of 3 folds), and the converged difference from converged \tfidf{} at 100\% (paired group bootstrap).}
+\label{tab:other}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Representation & Mean-dir.\ share & 2\% & 20\% & 100\% & vs.\ \tfidf{} at 100\% [95\% CI] \\
+\midrule
+\tfidf{} & -- & $0.311\rightarrow0.421$ & $0.612\rightarrow0.622$ & $0.705\rightarrow0.705$ & -- \\
+Gemini (768) & 0.81 & $0.188\rightarrow\mathbf{0.496}$ & $0.582\rightarrow\mathbf{0.648}$ & $0.646\rightarrow\mathbf{0.711}$ & $+0.006$ $[+0.001,+0.011]$ \\
+E5-base (768) & 0.84 & $0.206\rightarrow0.411$ & $0.524\rightarrow0.587$ & $0.606\rightarrow0.664$ & $-0.042$ $[-0.047,-0.036]$ \\
+BGE-base (768) & 0.71 & $0.254\rightarrow0.409$ & $0.558\rightarrow0.579$ & $0.624\rightarrow0.655$ & $-0.050$ $[-0.055,-0.045]$ \\
+MiniLM (384) & 0.49 & $0.215\rightarrow0.345$ & $0.507\rightarrow0.536$ & $0.585\rightarrow0.623$ & $-0.083$ $[-0.089,-0.077]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Where the embedding helps, and what it encodes}
 Two further post-hoc analyses (\texttt{scripts/deeper\_analysis.py}) use the corrected study's saved test predictions and the cached embeddings; no classifier is retrained.
 
@@ -315,12 +337,14 @@ Greek $\to$ Italian & 199 & Italian $\to$ French & 273 & Greek $\to$ Italian & 1
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{wrapfigure}[14]{r}{0.34\linewidth}
+\vspace{-1.2em}
 \centering
-\includegraphics[width=0.52\linewidth]{per_class_gap.pdf}
-\caption{Per-class F1 gap (Gemini $-$ \tfidf{}) at 100\%, classes ordered by size (total test support in parentheses). Grey: preregistered probes; orange: converged probes with a standardised embedding. The large losses on small classes were an under-fitting artefact.}
+\includegraphics[width=\linewidth]{per_class_gap.pdf}
+\caption{Per-class F1 gap (Gemini $-$ \tfidf{}) at 100\%, classes by size (test support). Grey: preregistered; orange: converged, standardised.}
 \label{fig:perclass}
-\end{figure}
+\vspace{-1.0em}
+\end{wrapfigure}
 
 \textbf{How the embedding fails.} Figure~\ref{fig:perclass} shows the per-class picture before and after conditioning. The under-fit embedding probe was pulled toward large classes: French, Greek, and Spanish recipes flow into Italian far more often than under \tfidf{}. This is the expected behaviour of a probe whose logits barely move from the class-prior bias (Section~8.2). After conditioning, the remaining per-class losses are small and occur mostly on cuisines defined by distinctive condiments (Vietnamese, Brazilian, Korean, Thai). A typical residual error is a recipe dominated by generic ingredients plus one telling cue. Example (id 22884, \emph{British}; embedding predicts Indian): \emph{white vinegar, pearl onions, cucumber, ground ginger, flour, ground turmeric, cauliflower, sugar, mustard powder} --- a piccalilli whose turmeric and ginger dominate the dense vector, while \tfidf{} keys on the vinegar/mustard/pearl-onion combination.
 
@@ -331,7 +355,7 @@ Greek $\to$ Italian & 199 & Italian $\to$ French & 273 & Greek $\to$ Italian & 1
 
 \textbf{When to use which representation.} With converged probes, Gemini is the better choice when labels are scarce (+0.07 \macrof{} at 2\%) --- more precisely, whenever inputs contain ingredients with few or no labelled examples (A1) --- it compresses ingredient lists better than any equal-size linear projection of \tfidf{} (E3), and its neighbourhoods are more cuisine-coherent (E4). \tfidf{} reads rare signature ingredients more reliably (E5), keeps a small edge on a few condiment-defined cuisines, costs nothing to compute, and needs no API. Because their errors differ, fusion remains the strongest option.
 
-\textbf{Limitations.} (1) The diagnostics and the corrected study are post-hoc: they were designed after seeing the preregistered results, so their intervals are exploratory and should be confirmed on a fresh split. (2) We study one embedding model, one serialisation (sorted, newline-joined ingredients), one task type, and one dataset; the anisotropy and rare-token findings are documented for other text embeddings, but we did not test them here. (3) Outer-fold training pools overlap, so fold SDs are descriptive, and the bootstrap is conditional on the fitted models. (4) The converged feature-fusion probe uses a single L2 penalty shared by the sparse and dense blocks, which is a likely reason it does not improve over the preregistered early-stopped version; block-specific regularisation was not explored. (5) Cuisine labels are noisy and overlapping (Section~9), which caps attainable performance for every representation.
+\textbf{Limitations.} (1) The diagnostics and the corrected study are post-hoc: they were designed after seeing the preregistered results, so their intervals are exploratory and should be confirmed on a fresh split. (2) The full analysis uses one API embedding model; three open-source embedders reproduce the conditioning finding (Section~8.5), but we test one serialisation (sorted, newline-joined ingredients), one task type, and one dataset. (3) Outer-fold training pools overlap, so fold SDs are descriptive, and the bootstrap is conditional on the fitted models. (4) The converged feature-fusion probe uses a single L2 penalty shared by the sparse and dense blocks, which is a likely reason it does not improve over the preregistered early-stopped version; block-specific regularisation was not explored. (5) Cuisine labels are noisy and overlapping (Section~9), which caps attainable performance for every representation.
 
 \section*{Reproducibility, demo, and extra credit}
 The repository README lists every command and the compute required (all analysis runs on a CPU; the Gemini API is called only once to build the cache). \texttt{python results.py} prints all core tables of this report in about a second from committed CSV/JSON files. \texttt{python predict.py --random 3} runs live inference with exported models trained on fold 0 and evaluated on its untouched test recipes; it also prints the \tfidf{} tokens behind each decision. A Gradio web app (\texttt{app/app.py}) offers the same models interactively, and the model bundle (NumPy arrays only, 0.6 MB) and model card are prepared for the Hugging Face Hub (\texttt{scripts/upload\_to\_hf.py}). Eleven unit tests cover leakage safety, the probe, and the NumPy-only inference path.

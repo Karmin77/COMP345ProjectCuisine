@@ -1,0 +1,18 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "dims": 384,
+  "row_norm_mean": 0.9999999999955745,
+  "per_dim_std_mean": 0.03601022865327449,
+  "mean_vector_energy_share": 0.49082721749751146,
+  "participation_ratio": 38.993529062538755,
+  "cos_raw": {
+    "random": 0.49066954061347734,
+    "same": 0.5254872460201975,
+    "diff": 0.4867667018217791
+  },
+  "cos_centred": {
+    "random": 0.002041688096312669,
+    "same": 0.0757805170729045,
+    "diff": -0.006223956029928144
+  }
+}

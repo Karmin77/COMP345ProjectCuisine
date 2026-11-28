@@ -1,0 +1,75 @@
+{
+  "bootstrap_std_lbfgs_minus_tfidf_lbfgs_100": {
+    "minilm": {
+      "difference": -0.0827,
+      "ci_95_low": -0.0886,
+      "ci_95_high": -0.0768
+    },
+    "bge": {
+      "difference": -0.0501,
+      "ci_95_low": -0.0554,
+      "ci_95_high": -0.0446
+    },
+    "e5": {
+      "difference": -0.0415,
+      "ci_95_low": -0.0471,
+      "ci_95_high": -0.036
+    }
+  },
+  "geometry": {
+    "minilm": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "dims": 384,
+      "row_norm_mean": 0.9999999999955745,
+      "per_dim_std_mean": 0.03601022865327449,
+      "mean_vector_energy_share": 0.49082721749751146,
+      "participation_ratio": 38.993529062538755,
+      "cos_raw": {
+        "random": 0.49066954061347734,
+        "same": 0.5254872460201975,
+        "diff": 0.4867667018217791
+      },
+      "cos_centred": {
+        "random": 0.002041688096312669,
+        "same": 0.0757805170729045,
+        "diff": -0.006223956029928144
+      }
+    },
+    "bge": {
+      "model": "BAAI/bge-base-en-v1.5",
+      "dims": 768,
+      "row_norm_mean": 1.0000000000948,
+      "per_dim_std_mean": 0.019227857768460494,
+      "mean_vector_energy_share": 0.7120482606573737,
+      "participation_ratio": 49.76329232819929,
+      "cos_raw": {
+        "random": 0.7120487991048314,
+        "same": 0.7431401992198216,
+        "diff": 0.7085636549507432
+      },
+      "cos_centred": {
+        "random": 0.001012835238486895,
+        "same": 0.11197798167722979,
+        "diff": -0.011425637457763935
+      }
+    },
+    "e5": {
+      "model": "intfloat/e5-base-v2",
+      "dims": 768,
+      "row_norm_mean": 0.9999999999703372,
+      "per_dim_std_mean": 0.01437317459190126,
+      "mean_vector_energy_share": 0.839514294037286,
+      "participation_ratio": 58.4400160847851,
+      "cos_raw": {
+        "random": 0.8394735341990974,
+        "same": 0.8554066933005646,
+        "diff": 0.8376875304780278
+      },
+      "cos_centred": {
+        "random": 0.00018493392227238354,
+        "same": 0.09780832182172011,
+        "diff": -0.010758014236437229
+      }
+    }
+  }
+}

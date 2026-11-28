@@ -1,0 +1,18 @@
+{
+  "model": "BAAI/bge-base-en-v1.5",
+  "dims": 768,
+  "row_norm_mean": 1.0000000000948,
+  "per_dim_std_mean": 0.019227857768460494,
+  "mean_vector_energy_share": 0.7120482606573737,
+  "participation_ratio": 49.76329232819929,
+  "cos_raw": {
+    "random": 0.7120487991048314,
+    "same": 0.7431401992198216,
+    "diff": 0.7085636549507432
+  },
+  "cos_centred": {
+    "random": 0.001012835238486895,
+    "same": 0.11197798167722979,
+    "diff": -0.011425637457763935
+  }
+}

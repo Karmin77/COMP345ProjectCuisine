@@ -211,6 +211,25 @@ function content(title, notes) {
   ], M, 6.05, W - 2 * M, 1.0, 16);
 }
 
+// 8a --------------------------------------------------------------- other embedders
+{
+  const s = content("Does it generalise? Three open-source embedders",
+    "Same splits, same probes, three open-source models run locally. All three are anisotropic and all three are under-fit by the preregistered protocol. But even after correction they stay below TF-IDF: matching TF-IDF is specific to Gemini.");
+  table(s, [
+    ["Macro-F1: preregistered → converged", "Shared direction", "2% data", "100% data", "vs TF-IDF at 100%"],
+    ["TF-IDF", "-", "0.311 → 0.421", "0.705 → 0.705", "-"],
+    [{ text: "Gemini (768-d)", bold: true }, "81%", { text: "0.188 → 0.496", bold: true }, { text: "0.646 → 0.711", bold: true }, { text: "+0.006", bold: true }],
+    ["E5-base (768-d)", "84%", "0.206 → 0.411", "0.606 → 0.664", "-0.042"],
+    ["BGE-base (768-d)", "71%", "0.254 → 0.409", "0.624 → 0.655", "-0.050"],
+    ["MiniLM (384-d)", "49%", "0.215 → 0.345", "0.585 → 0.623", "-0.083"],
+  ], M, 1.5, [4.0, 1.9, 2.1, 2.1, 2.0]);
+  bullets(s, [
+    "The probing pitfall is general: every embedding is under-fit by the original protocol; TF-IDF is not",
+    "Rivalling TF-IDF after correction is not: the open models stay 0.04-0.08 below it (all 95% CIs exclude 0)",
+    "A larger shared direction does not mean a worse embedding (E5 has the largest and is the best open model)",
+  ], M, 4.65, W - 2 * M, 2.2, 17);
+}
+
 // 8b --------------------------------------------------------------- deeper analysis
 {
   const s = content("Where Gemini helps, and what it encodes",
@@ -244,8 +263,8 @@ function content(title, notes) {
     "The headline result stands, but the explanation changed: the embedding was not worse, it was read out badly.");
   bullets(s, [
     "A frozen LLM embedding need not beat TF-IDF: the preregistered hypothesis holds in both studies",
-    "The large initial gap was caused by how the embedding was probed, not by what it contains",
-    "Once trained properly, the embedding matches TF-IDF with all the data and beats it with few labels, because it generalises to ingredients with little or no training evidence",
+    "The large initial gap was caused by how the embedding was probed, not by what it contains; three open-source embedders show the same pitfall",
+    "Once trained properly, Gemini matches TF-IDF with all the data and beats it with few labels, because it generalises to ingredients with little or no training evidence (smaller open models do not)",
     "Its one real weakness: rare signature ingredients are blurred in the dense vector",
     "Fusing both representations is best (0.728 macro-F1)",
     "Lesson for probing API embeddings: standardise them, train the probe to convergence, and check that the chosen hyperparameters are not at the edge of the grid",

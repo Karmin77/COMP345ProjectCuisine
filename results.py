@@ -23,6 +23,7 @@ PRE = ROOT / "artifacts" / "results" / "summary"
 WHY = ROOT / "artifacts" / "why"
 WHY_SUM = WHY / "summary"
 DEEP = ROOT / "artifacts" / "deeper"
+OTHER = ROOT / "artifacts" / "other_embeddings"
 METHODS = ("tfidf", "embedding", "probability_fusion", "feature_fusion")
 NAME = {"tfidf": "TF-IDF", "embedding": "Gemini embedding", "probability_fusion": "Probability fusion",
         "feature_fusion": "Feature fusion"}
@@ -227,6 +228,33 @@ def main() -> None:
          f"{pure['acc_tfidf']:.3f}", f"{pure['acc_gemini']:.3f}"]], [32, 10, 10, 12, 12])
     rho = ca["spearman_majority_share_vs_acc_gemini"]
     print(f"  Spearman(cluster purity, Gemini accuracy) = {rho[0]:.2f} (p = {rho[1]:.4f})")
+
+    # ------------------------------------------------------------------ 12
+    oth = rows(OTHER / "summary.csv")
+    osum = load(OTHER / "summary.json")
+    title("Table 12. GENERALISATION: E1 repeated with three open-source embedders - mean macro-F1",
+          "scripts/other_embeddings.py -> artifacts/other_embeddings/summary.csv, summary.json")
+    print("Each cell: preregistered Adam protocol -> standardised + converged (L-BFGS).")
+    names = [("tfidf", "TF-IDF"), ("gemini", "Gemini (768)"), ("e5", "E5-base (768)"), ("bge", "BGE-base (768)"),
+             ("minilm", "MiniLM (384)")]
+    body = []
+    for key, label in names:
+        cells = []
+        for p in ("2", "20", "100"):
+            get = lambda arm: float(next(r for r in oth if r["model"] == key and r["proportion"] == p  # noqa: E731
+                                         and r["arm"] == arm)["mean_macro_f1"])
+            after = get("raw_lbfgs") if key == "tfidf" else get("std_lbfgs")
+            cells.append(f"{get('raw_adam_prereg'):.3f} -> {after:.3f}")
+        share = "-" if key in ("tfidf",) else (
+            f"{osum['geometry'][key]['mean_vector_energy_share']:.2f}" if key != "gemini"
+            else f"{why['geometry']['gemini_raw']['mean_vector_energy_share']:.2f}")
+        body.append([label, share] + cells)
+    table(["Representation", "Mean-dir.", "2%", "20%", "100%"], body, [17, 11, 18, 18, 18])
+    print("\nConverged embedding minus converged TF-IDF at 100% (paired group bootstrap):")
+    print(f"  {'Gemini':<10}{ci(why['e1_bootstrap_emb_std_minus_tfidf_lbfgs'])}")
+    for key, label in (("e5", "E5"), ("bge", "BGE"), ("minilm", "MiniLM")):
+        print(f"  {label:<10}{ci(osum['bootstrap_std_lbfgs_minus_tfidf_lbfgs_100'][key])}")
+    print("  -> the probing pitfall is general; rivalling TF-IDF after correction is specific to Gemini.")
     print("\nDone. Figures: report/figures/; full report: report/final_report.pdf")
 
 

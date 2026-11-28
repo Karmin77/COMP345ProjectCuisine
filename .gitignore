@@ -38,8 +38,12 @@ poster/render/
 
 # Local virtual environments
 .appenv/
+.gpuenv/
 .venv/
 
 # Diagnostic run logs and per-fold prediction archives (summaries are kept)
 artifacts/why/logs/
 artifacts/why/*_preds_fold*.npz
+
+# Open-source embedding caches and per-fold predictions (regenerable, large)
+artifacts/other_embeddings/*.npz

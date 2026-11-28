@@ -1,0 +1,18 @@
+{
+  "model": "intfloat/e5-base-v2",
+  "dims": 768,
+  "row_norm_mean": 0.9999999999703372,
+  "per_dim_std_mean": 0.01437317459190126,
+  "mean_vector_energy_share": 0.839514294037286,
+  "participation_ratio": 58.4400160847851,
+  "cos_raw": {
+    "random": 0.8394735341990974,
+    "same": 0.8554066933005646,
+    "diff": 0.8376875304780278
+  },
+  "cos_centred": {
+    "random": 0.00018493392227238354,
+    "same": 0.09780832182172011,
+    "diff": -0.010758014236437229
+  }
+}
