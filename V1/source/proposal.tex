@@ -1,0 +1,128 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{navy}{HTML}{1B365D}
+
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.05em}{0.4em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy} COMP 345 \textperiodcentered\ Foundations of Machine Learning \textperiodcentered\ Fall 2026}
+\fancyhead[R]{\small\color{navy} Rice University}
+\fancyfoot[L]{\small Term project proposal draft}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlist[itemize]{leftmargin=1.35em, itemsep=0.15em, topsep=0.25em}
+\setstretch{1.08}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\small\bfseries\color{navy} COMP 345 TERM PROJECT PROPOSAL}\\[0.3em]
+{\LARGE\bfseries\color{navy} Frozen LLM Embeddings Need Not Beat TF--IDF}\\[0.12em]
+{\large\bfseries\color{navy} for Cuisine Classification from Ingredient Lists}\\[0.55em]
+{\normalsize \textbf{Team:} Ruoyu Gu and \underline{\hspace{2.3in}}}\\[0.12em]
+{\normalsize \textbf{Project type:} Representations}\\[0.1em]
+{\normalsize 6 September 2026}
+\end{center}
+
+\section{Project type}
+
+\textbf{Representations.} We compare two representations of the same ingredient list: classical TF--IDF, and a frozen Gemini embedding. Both representations are classified by the same linear probe.
+
+\section{Hypothesis}
+
+A frozen LLM embedding of an ingredient list will not yield higher cuisine-classification macro-F1 than TF--IDF features when both are fed to the same linear probe (pre-registered: the embedding probe's test macro-F1 exceeds TF--IDF by less than 2 percentage points).
+
+\section{Project setup}
+
+\paragraph{Dataset.}
+What's Cooking (Yummly), 20-way cuisine classification. Each labeled example has a recipe id, a cuisine label, and an unordered list of ingredient strings. We use the 39{,}774 labeled recipes and freeze a stratified train/validation/test split (about 70 / 15 / 15) before any modeling. The official unlabeled Kaggle test file is not used, because it cannot be scored.
+
+\paragraph{LLM.}
+Google Gemini embedding API, model \texttt{gemini-embedding-001}. The model is frozen: we call the API once per recipe, concatenate the ingredient list into a single string, and save the vector to disk. Generation scripts and analysis scripts are separate. We do not fine-tune the LLM.
+
+\paragraph{Baseline representation.}
+TF--IDF over lowercased ingredient tokens. The vocabulary is fitted on the training split only.
+
+\section{Inputs, outputs, model class, loss, optimizer, and what is learned}
+
+\paragraph{Input.}
+A recipe $x$: a list of ingredient strings (no quantities, no cooking steps).
+
+\paragraph{Output.}
+A cuisine label $\hat{y}$ in a fixed set of 20 classes (for example Italian, Mexican, Indian, Chinese).
+
+\paragraph{Model class.}
+For each representation $z(x)$, a linear probe
+\[
+f_\theta(z)=\mathrm{softmax}(Wz+b),\qquad W\in\mathbb{R}^{20\times \dim(z)}.
+\]
+The TF--IDF probe and the embedding probe belong to the same class (multinomial logistic regression). They are trained separately. Weights are not shared. We do not put a nonlinear head on only one arm.
+
+\paragraph{Loss.}
+Multiclass cross-entropy between $f_\theta(z(x))$ and the gold cuisine, with optional $\ell_2$ regularization on $W$.
+
+\paragraph{Optimizer.}
+Adam in PyTorch. Learning rate and $\ell_2$ are chosen on validation. We also fit $\ell_2$-regularized logistic regression in scikit-learn as an estimator in the same hypothesis class.
+
+\paragraph{What is learned.}
+Only new probe weights $\theta=(W,b)$ for each feature family. The Gemini embedding model is frozen (no fine-tuned weights). TF--IDF is a fixed transform after the vocabulary is fit on train. We do not learn new prompts.
+
+\paragraph{Pipeline.}
+\begin{itemize}
+  \item TF--IDF arm: $x\mapsto \phi_{\mathrm{tfidf}}(x)\in\mathbb{R}^{V}\mapsto$ linear probe $\mapsto\hat{y}$.
+  \item LLM arm: $x\mapsto$ frozen Gemini embedding $e(x)\in\mathbb{R}^{d}\mapsto$ linear probe $\mapsto\hat{y}$.
+\end{itemize}
+
+\section{Model evaluation}
+
+\paragraph{Primary metric.}
+Macro-F1: the unweighted mean of the 20 one-vs-rest F1 scores. Classes are imbalanced (Italian about 19.7\%, Mexican about 16.2\%, Brazilian about 1.2\%), so accuracy would be dominated by majority cuisines.
+
+\paragraph{Secondary metrics.}
+Accuracy (the original Kaggle metric) and per-class F1 (for analysis, not for the pre-registered claim).
+
+\paragraph{Baseline.}
+TF--IDF plus the same linear probe. The LLM system is the same probe on frozen embeddings. This matches the course template: a model on classical features versus a model on frozen foundation-model features.
+
+\paragraph{Expected result relative to the baseline.}
+We expect the embedding probe not to improve test macro-F1 by 2 percentage points or more over TF--IDF. If that happens, the hypothesis is supported. A gain of at least 2 macro-F1 points would reject it. That outcome would still be informative: it would show that a dense encoder adds linearly readable signal even when the input is already a bag of tokens.
+
+We will also report learning curves (100 / 500 / 2000 / full training recipes) as a diagnostic of sample efficiency, not as a second hypothesis.
+
+\section{Failure analysis}
+
+The final report will state the hypothesis, the experiment that tests it, the metric table, and an explanation of the system's behavior.
+
+We will look at three questions.
+
+\paragraph{When does it fail?}
+On which recipes is the predicted cuisine wrong? We expect more errors on rare labels (Brazilian, Russian, Jamaican, Irish, each under 3\% of the data) and on recipes whose ingredients are common to several cuisines (olive oil, tomato, garlic, soy, chili) even if a signature spice is missing or shared.
+
+\paragraph{How does it fail?}
+We will read the confusion matrix (which cuisine is mistaken for which) and per-class F1. Accuracy can look acceptable while the tail classes collapse.
+
+\paragraph{Why does a representation fail?}
+If TF--IDF is wrong because two cuisines share the same high-frequency tokens, the bag of words never saw a distinctive word. If the embedding arm is wrong, we will inspect a UMAP of $e(x)$: either the two cuisines overlap in the frozen vector space (the representation did not encode the distinction linearly), or they separate and the linear probe still cannot use that geometry. Ingredient strings are unnormalized (\emph{garlic} versus \emph{garlic cloves}, brand names). We will check whether light normalization changes the macro-F1 gap enough to cross the 2-point line, and treat that as a limitation if it does.
+
+\section*{AI use disclosure}
+
+We used Grok (xAI) to help turn our project ideas into the \LaTeX\ source for this PDF, and to search for datasets and background material. The hypothesis, experimental design, and scientific claims are our own.
+
+\end{document}

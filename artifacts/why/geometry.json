@@ -1,0 +1,32 @@
+{
+  "gemini_raw": {
+    "row_norm_mean": 0.592730700969696,
+    "per_dim_std_mean": 0.009377805516123772,
+    "mean_vector_energy_share": 0.8066636323928833,
+    "top1_pc_variance_share": 0.05843893811106682,
+    "top10_pc_variance_share": 0.28731125593185425,
+    "participation_ratio": 77.90774536132812,
+    "mean_cos_random": 0.8067469000816345,
+    "mean_cos_same_class": 0.8262519836425781,
+    "mean_cos_diff_class": 0.8045604825019836,
+    "cos_gap": 0.021691501140594482,
+    "cos_gap_in_sd": 0.6093689799308777
+  },
+  "gemini_centred": {
+    "mean_cos_random": 0.0002000716922339052,
+    "mean_cos_same_class": 0.09638258069753647,
+    "mean_cos_diff_class": -0.0105813629925251,
+    "cos_gap": 0.10696394741535187,
+    "cos_gap_in_sd": 0.947604775428772
+  },
+  "tfidf_unigram": {
+    "vocabulary": 3010,
+    "mean_nonzeros_per_recipe": 19.157012118469353,
+    "participation_ratio_top768": 212.2759246826172,
+    "mean_cos_random": 0.06450711935758591,
+    "mean_cos_same_class": 0.10500723123550415,
+    "mean_cos_diff_class": 0.059967320412397385,
+    "cos_gap": 0.045039910823106766,
+    "cos_gap_in_sd": 0.6715607643127441
+  }
+}

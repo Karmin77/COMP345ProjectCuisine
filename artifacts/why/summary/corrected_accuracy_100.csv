@@ -1,0 +1,5 @@
+method,mean_accuracy,sd_accuracy,folds
+tfidf,0.782673,0.002555,3
+embedding,0.790365,0.003216,3
+probability_fusion,0.800875,0.001194,3
+feature_fusion,0.797557,0.001475,3

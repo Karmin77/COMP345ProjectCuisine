@@ -1,0 +1,21 @@
+cuisine,train_recipes,diagnostic_ingredients,mean_ap_gemini,mean_ap_tfidf,median_train_count
+brazilian,254,cachaca; palm oil; açai; manioc flour; frozen banana,0.4859455267580747,0.6365908932703789,10.5
+british,483,stilton; beef drippings; porridge oats; stilton cheese; marmite,0.6140401502011907,0.9127367424242424,8.5
+cajun_creole,882,johnsonville andouille; file powder; mirlitons; cajun seasoning; andouille sausage,0.4861386801148257,0.8694457406594409,18.0
+chinese,1490,fermented black beans; chinese black vinegar; ground sichuan pepper; chinese rice wine; shaoxing wine,0.37236800338483866,0.6581364699283915,9.0
+filipino,425,lumpia wrappers; lumpia skins; calamansi juice; fried garlic; calamansi,0.4780657893716079,0.8984062676453981,9.0
+french,1497,armagnac; calvados; bouquet garni; gruyere cheese; chervil,0.6012868798619762,0.892152183045601,13.0
+greek,681,greek seasoning; ouzo; kefalotyri; whole wheat pita; grape leaves,0.47556189279048067,0.7996914984352743,9.0
+indian,1691,asafoetida powder; fenugreek; chana dal; shahi jeera; fresh curry leaves,0.3465035564792517,0.622298002876023,19.5
+irish,404,guinness beer; irish bacon; irish whiskey; corned beef; irish cream liqueur,0.6332167123503762,0.866465227414758,14.0
+italian,4451,"gnocchi; lasagna noodles, cooked and drained; fresh mozzarella; spaghettini; cheese ravioli",0.35799464548575466,0.6589028445087787,17.5
+jamaican,307,jamaican jerk season; callaloo; ackee; jerk seasoning; scotch bonnet chile,0.5256029794791626,0.6280400721240115,15.0
+japanese,827,dried bonito flakes; japanese rice; dashi; dashi powder; tonkatsu sauce,0.3422437724026988,0.534274193859512,24.5
+korean,473,gochugaru; korean chile flakes; gochujang base; soybean paste; kimchi juice,0.5452656181481709,0.8426769507550536,9.5
+mexican,3696,enchilada sauce; refried beans; taco seasoning mix; cotija; taco sauce,0.4011723164274281,0.6734771920211582,114.5
+moroccan,488,ras el hanout; harissa; preserved lemon; harissa paste; couscous,0.47915429207093174,0.7913310045349715,18.5
+russian,277,buckwheat flour; farmer cheese; sauerkraut; beets; pickles,0.5134311598156478,0.7850832761511162,21.5
+southern_us,2457,buttermilk biscuits; collards; white cornmeal; quickcooking grits; nilla wafers,0.36967291146145065,0.7658192573888681,9.5
+spanish,586,serrano ham; spanish paprika; spanish chorizo; manchego cheese; hot smoked paprika,0.39050567132161873,0.6943566236916604,23.0
+thai,856,cilantro root; thai green curry paste; thai red curry paste; thai noodles; lime leaves,0.3908908346510821,0.48537846541330315,23.0
+vietnamese,478,dried wood ear mushrooms; vietnamese coriander; pickled carrots; yellow rock sugar; vietnamese fish sauce,0.2965981738958171,0.739140966238519,12.0

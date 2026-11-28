@@ -1,0 +1,5 @@
+representation,probe,mean_macro_f1,sd_macro_f1,folds
+gemini_std,knn_cosine,0.674206,0.001915,3
+gemini_std,mlp_512,0.718251,0.011019,3
+tfidf,knn_cosine,0.644375,0.023475,3
+tfidf,mlp_512,0.707408,0.002829,3

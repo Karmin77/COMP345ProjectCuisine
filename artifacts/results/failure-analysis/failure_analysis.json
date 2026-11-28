@@ -1,0 +1,358 @@
+{
+  "dataset": {
+    "recipes": 39774,
+    "groups": 39242,
+    "ambiguous_groups": 14,
+    "ambiguous_recipes": 30
+  },
+  "labels": [
+    "brazilian",
+    "british",
+    "cajun_creole",
+    "chinese",
+    "filipino",
+    "french",
+    "greek",
+    "indian",
+    "irish",
+    "italian",
+    "jamaican",
+    "japanese",
+    "korean",
+    "mexican",
+    "moroccan",
+    "russian",
+    "southern_us",
+    "spanish",
+    "thai",
+    "vietnamese"
+  ],
+  "method_macro_f1": {
+    "tfidf": {
+      "mean": 0.7047602810454269,
+      "std": 0.00525667162969278,
+      "mean_accuracy": 0.7820448533598748
+    },
+    "embedding": {
+      "mean": 0.6462013422437672,
+      "std": 0.013474723068632797,
+      "mean_accuracy": 0.7630854823405455
+    },
+    "probability_fusion": {
+      "mean": 0.7199651050033792,
+      "std": 0.004017877470138576,
+      "mean_accuracy": 0.7951686619967298
+    },
+    "feature_fusion": {
+      "mean": 0.7254883243176939,
+      "std": 0.008899898776595054,
+      "mean_accuracy": 0.800171969021664
+    }
+  },
+  "category_counts": {
+    "feature_fusion_rescue": 519,
+    "probability_fusion_rescue": 72,
+    "embedding_only_rescue": 756,
+    "tfidf_only_rescue": 856,
+    "fusion_regression": 30,
+    "all_methods_fail": 6053
+  },
+  "top_confusions": {
+    "tfidf": [
+      {
+        "true_class": "french",
+        "predicted_class": "italian",
+        "count": 523
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "french",
+        "count": 339
+      },
+      {
+        "true_class": "cajun_creole",
+        "predicted_class": "southern_us",
+        "count": 260
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "italian",
+        "count": 205
+      },
+      {
+        "true_class": "greek",
+        "predicted_class": "italian",
+        "count": 199
+      },
+      {
+        "true_class": "spanish",
+        "predicted_class": "italian",
+        "count": 194
+      },
+      {
+        "true_class": "french",
+        "predicted_class": "southern_us",
+        "count": 188
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "cajun_creole",
+        "count": 178
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "southern_us",
+        "count": 174
+      },
+      {
+        "true_class": "vietnamese",
+        "predicted_class": "thai",
+        "count": 166
+      },
+      {
+        "true_class": "mexican",
+        "predicted_class": "southern_us",
+        "count": 165
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "french",
+        "count": 152
+      }
+    ],
+    "embedding": [
+      {
+        "true_class": "french",
+        "predicted_class": "italian",
+        "count": 657
+      },
+      {
+        "true_class": "greek",
+        "predicted_class": "italian",
+        "count": 287
+      },
+      {
+        "true_class": "spanish",
+        "predicted_class": "italian",
+        "count": 279
+      },
+      {
+        "true_class": "cajun_creole",
+        "predicted_class": "southern_us",
+        "count": 276
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "french",
+        "count": 273
+      },
+      {
+        "true_class": "british",
+        "predicted_class": "southern_us",
+        "count": 261
+      },
+      {
+        "true_class": "french",
+        "predicted_class": "southern_us",
+        "count": 257
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "italian",
+        "count": 228
+      },
+      {
+        "true_class": "irish",
+        "predicted_class": "southern_us",
+        "count": 216
+      },
+      {
+        "true_class": "vietnamese",
+        "predicted_class": "thai",
+        "count": 208
+      },
+      {
+        "true_class": "korean",
+        "predicted_class": "chinese",
+        "count": 191
+      },
+      {
+        "true_class": "mexican",
+        "predicted_class": "southern_us",
+        "count": 187
+      }
+    ],
+    "probability_fusion": [
+      {
+        "true_class": "french",
+        "predicted_class": "italian",
+        "count": 524
+      },
+      {
+        "true_class": "cajun_creole",
+        "predicted_class": "southern_us",
+        "count": 299
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "french",
+        "count": 298
+      },
+      {
+        "true_class": "greek",
+        "predicted_class": "italian",
+        "count": 207
+      },
+      {
+        "true_class": "french",
+        "predicted_class": "southern_us",
+        "count": 185
+      },
+      {
+        "true_class": "spanish",
+        "predicted_class": "italian",
+        "count": 180
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "italian",
+        "count": 174
+      },
+      {
+        "true_class": "vietnamese",
+        "predicted_class": "thai",
+        "count": 169
+      },
+      {
+        "true_class": "mexican",
+        "predicted_class": "southern_us",
+        "count": 162
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "southern_us",
+        "count": 159
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "cajun_creole",
+        "count": 157
+      },
+      {
+        "true_class": "british",
+        "predicted_class": "southern_us",
+        "count": 146
+      }
+    ],
+    "feature_fusion": [
+      {
+        "true_class": "french",
+        "predicted_class": "italian",
+        "count": 491
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "french",
+        "count": 302
+      },
+      {
+        "true_class": "cajun_creole",
+        "predicted_class": "southern_us",
+        "count": 258
+      },
+      {
+        "true_class": "vietnamese",
+        "predicted_class": "thai",
+        "count": 182
+      },
+      {
+        "true_class": "greek",
+        "predicted_class": "italian",
+        "count": 181
+      },
+      {
+        "true_class": "french",
+        "predicted_class": "southern_us",
+        "count": 175
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "cajun_creole",
+        "count": 175
+      },
+      {
+        "true_class": "spanish",
+        "predicted_class": "italian",
+        "count": 169
+      },
+      {
+        "true_class": "british",
+        "predicted_class": "southern_us",
+        "count": 162
+      },
+      {
+        "true_class": "southern_us",
+        "predicted_class": "italian",
+        "count": 154
+      },
+      {
+        "true_class": "mexican",
+        "predicted_class": "southern_us",
+        "count": 147
+      },
+      {
+        "true_class": "italian",
+        "predicted_class": "southern_us",
+        "count": 145
+      }
+    ]
+  },
+  "supplementary_paired_bootstrap_vs_tfidf": {
+    "probability_fusion": {
+      "difference": 0.015204823957952382,
+      "ci_95_low": 0.011924440904927152,
+      "ci_95_high": 0.01843891848007708,
+      "n_bootstrap": 2000
+    },
+    "feature_fusion": {
+      "difference": 0.02072804327226707,
+      "ci_95_low": 0.01608453933659572,
+      "ci_95_high": 0.025213041408223575,
+      "n_bootstrap": 2000
+    }
+  },
+  "training_support_by_proportion": {
+    "2": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 5
+    },
+    "5": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 13
+    },
+    "10": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 26
+    },
+    "20": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 51
+    },
+    "40": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 102
+    },
+    "60": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 152
+    },
+    "80": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 203
+    },
+    "100": {
+      "missing_class_folds": 0,
+      "minimum_class_support": 254
+    }
+  }
+}

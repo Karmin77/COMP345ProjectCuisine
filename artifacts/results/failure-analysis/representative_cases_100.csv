@@ -1,0 +1,536 @@
+fold,dataset_index,recipe_id,true_class,ingredients,normalized_group,category,tfidf_pred,embedding_pred,probability_fusion_pred,feature_fusion_pred,tfidf_confidence,embedding_confidence,probability_fusion_confidence,feature_fusion_confidence
+0,21316,32693,jamaican,yoghurt | garlic | chicken | curry powder | vegetable oil | scallions | pepper | mango chutney | rice | allspice | potatoes | ginger | coconut milk,"allspice
+chicken
+coconut milk
+curry powder
+garlic
+ginger
+mango chutney
+pepper
+potatoes
+rice
+scallions
+vegetable oil
+yoghurt",feature_fusion_rescue,indian,indian,indian,jamaican,0.80327308177948,0.6428289413452148,0.8684924840927124,0.9163267016410828
+2,30135,42613,british,ale | salt | worcestershire sauce | aged cheddar cheese | butter | cayenne pepper | dry mustard,"aged cheddar cheese
+ale
+butter
+cayenne pepper
+dry mustard
+salt
+worcestershire sauce",feature_fusion_rescue,southern_us,southern_us,british,british,0.48586833477020264,0.2960176169872284,0.5861024856567383,0.8553870320320129
+1,9570,14818,russian,black pepper | fresh thyme leaves | flat leaf parsley | unsalted butter | walnuts | olive oil | salt | onions | kasha | large eggs | hot water,"black pepper
+flat leaf parsley
+fresh thyme leaves
+hot water
+kasha
+large eggs
+olive oil
+onions
+salt
+unsalted butter
+walnuts",feature_fusion_rescue,french,italian,french,russian,0.3488961160182953,0.26989245414733887,0.3520064651966095,0.8514636754989624
+2,25467,194,filipino,blue crabs | cooking oil | garlic | fresh spinach | ginger | onions | fish sauce | shrimp paste | coconut milk | ground black pepper | thai chile,"blue crabs
+coconut milk
+cooking oil
+fish sauce
+fresh spinach
+garlic
+ginger
+ground black pepper
+onions
+shrimp paste
+thai chile",feature_fusion_rescue,thai,thai,thai,filipino,0.5786888599395752,0.3625802993774414,0.5669752359390259,0.8377019166946411
+2,38818,46080,jamaican,jamaican jerk season | purple onion | yuca | sweet potatoes or yams | Country Crock® Spread | jicama | hellmann' or best food light mayonnais | lime juice | garlic,"country crock® spread
+garlic
+hellmann' or best food light mayonnais
+jamaican jerk season
+jicama
+lime juice
+purple onion
+sweet potatoes or yams
+yuca",feature_fusion_rescue,mexican,southern_us,mexican,jamaican,0.6780328154563904,0.23677867650985718,0.5481674075126648,0.8207677006721497
+0,11211,1715,russian,powdered sugar | egg whites | meringue | dried fruit | egg yolks | sour cream | dough | unsalted butter | walnuts | sugar | flour | flour for dusting,"dough
+dried fruit
+egg whites
+egg yolks
+flour
+flour for dusting
+meringue
+powdered sugar
+sour cream
+sugar
+unsalted butter
+walnuts",feature_fusion_rescue,british,french,british,russian,0.4188717007637024,0.23314887285232544,0.3528591990470886,0.8164514899253845
+0,8804,20975,russian,pierogi | onions | cremini mushrooms | garlic cloves | dough | unsalted butter | boiling water | dried porcini mushrooms | flat leaf parsley,"boiling water
+cremini mushrooms
+dough
+dried porcini mushrooms
+flat leaf parsley
+garlic cloves
+onions
+pierogi
+unsalted butter",feature_fusion_rescue,italian,italian,italian,russian,0.464750200510025,0.36352917551994324,0.4155292809009552,0.7985231876373291
+0,11771,47205,southern_us,shredded cheddar cheese | bacon | beer | white pepper | breakfast sausages | all-purpose flour | garlic salt | jalapeno chilies | paprika | muenster cheese | crawfish | vegetable oil | cream cheese | shredded Monterey Jack cheese,"all-purpose flour
+bacon
+beer
+breakfast sausages
+crawfish
+cream cheese
+garlic salt
+jalapeno chilies
+muenster cheese
+paprika
+shredded cheddar cheese
+shredded monterey jack cheese
+vegetable oil
+white pepper",feature_fusion_rescue,mexican,cajun_creole,southern_us,southern_us,0.5831770896911621,0.4032762348651886,0.5969013571739197,0.79222571849823
+0,4602,14035,japanese,smoked salmon | nonfat yogurt plain | boiling potatoes | parsley leaves | mustard seeds | curry powder | cucumber | vegetable oil | toasted nori,"boiling potatoes
+cucumber
+curry powder
+mustard seeds
+nonfat yogurt plain
+parsley leaves
+smoked salmon
+toasted nori
+vegetable oil",probability_fusion_rescue,indian,indian,japanese,indian,0.4235227406024933,0.5179347991943359,0.5496229529380798,0.5215573310852051
+1,14216,7029,cajun_creole,parsnips | sweet potatoes | vegetable broth | banana peppers | canola oil | celery ribs | file powder | chile pepper | all-purpose flour | roasted tomatoes | black-eyed peas | red beans | garlic | smoked paprika | green bell pepper | serrano peppers | cajun seasoning | okra | onions,"all-purpose flour
+banana peppers
+black-eyed peas
+cajun seasoning
+canola oil
+celery ribs
+chile pepper
+file powder
+garlic
+green bell pepper
+okra
+onions
+parsnips
+red beans
+roasted tomatoes
+serrano peppers
+smoked paprika
+sweet potatoes
+vegetable broth",probability_fusion_rescue,southern_us,southern_us,cajun_creole,southern_us,0.49831798672676086,0.45341524481773376,0.5205537676811218,0.586324155330658
+2,39094,29805,thai,cooked rice | fresh ginger | vegetable oil | chopped cilantro fresh | reduced sodium chicken broth | mixed vegetables | garlic | sugar | spring onions | sea salt | whitefish | curry powder | lime wedges | coconut milk,"chopped cilantro fresh
+coconut milk
+cooked rice
+curry powder
+fresh ginger
+garlic
+lime wedges
+mixed vegetables
+reduced sodium chicken broth
+sea salt
+spring onions
+sugar
+vegetable oil
+whitefish",probability_fusion_rescue,indian,indian,thai,indian,0.4395081102848053,0.38467952609062195,0.5109392404556274,0.4183138310909271
+1,19856,43417,japanese,honey | salmon fillets | rice vinegar | low sodium soy sauce | fresh ginger | minced garlic | orange juice,"fresh ginger
+honey
+low sodium soy sauce
+minced garlic
+orange juice
+rice vinegar
+salmon fillets",probability_fusion_rescue,chinese,chinese,japanese,chinese,0.4491901993751526,0.41212230920791626,0.49601536989212036,0.4941881597042084
+2,22434,28866,spanish,green bell pepper | large eggs | garlic cloves | onions | olive oil | tapenade | thyme sprigs | water | black forest ham | red bell pepper | tomatoes | ground black pepper | salt | bay leaf,"bay leaf
+black forest ham
+garlic cloves
+green bell pepper
+ground black pepper
+large eggs
+olive oil
+onions
+red bell pepper
+salt
+tapenade
+thyme sprigs
+tomatoes
+water",probability_fusion_rescue,french,french,spanish,french,0.44585075974464417,0.37829020619392395,0.41219964623451233,0.4325396418571472
+0,38882,15027,japanese,soy sauce | Sriracha | button mushrooms | bean threads | reduced sodium chicken broth | green onions | red bell pepper | sugar pea | peeled fresh ginger | firm tofu | sugar | mirin | meat,"bean threads
+button mushrooms
+firm tofu
+green onions
+meat
+mirin
+peeled fresh ginger
+red bell pepper
+reduced sodium chicken broth
+soy sauce
+sriracha
+sugar
+sugar pea",probability_fusion_rescue,chinese,chinese,japanese,chinese,0.42779019474983215,0.3300861716270447,0.4099949896335602,0.44642138481140137
+2,18576,45724,spanish,olive oil | cilantro | capers | lemon | yellow onion | eggs | potatoes | garlic | chiles | sea salt,"capers
+chiles
+cilantro
+eggs
+garlic
+lemon
+olive oil
+potatoes
+sea salt
+yellow onion",probability_fusion_rescue,mexican,mexican,spanish,mexican,0.32552674412727356,0.28806325793266296,0.40869250893592834,0.42700377106666565
+2,25259,4890,french,fennel seeds | ground black pepper | baby spinach | organic vegetable broth | quinoa | chopped fresh thyme | chickpeas | carrots | water | leeks | salt | fresh lemon juice | white wine | fennel bulb | extra-virgin olive oil | garlic cloves,"baby spinach
+carrots
+chickpeas
+chopped fresh thyme
+extra-virgin olive oil
+fennel bulb
+fennel seeds
+fresh lemon juice
+garlic cloves
+ground black pepper
+leeks
+organic vegetable broth
+quinoa
+salt
+water
+white wine",probability_fusion_rescue,italian,italian,french,italian,0.430824339389801,0.29756954312324524,0.40077367424964905,0.36379486322402954
+0,27666,34017,mexican,flour tortillas | red bell pepper | ground black pepper | vegetable oil | chopped cilantro fresh | lime wedges | boneless skinless chicken breast halves | jamaican jerk season | pineapple,"boneless skinless chicken breast halves
+chopped cilantro fresh
+flour tortillas
+ground black pepper
+jamaican jerk season
+lime wedges
+pineapple
+red bell pepper
+vegetable oil",embedding_only_rescue,jamaican,mexican,jamaican,jamaican,0.9397664070129395,0.8738912343978882,0.8750342726707458,0.7645263075828552
+0,13036,23663,italian,sliced tomatoes | fresh mozzarella | grated parmesan cheese | fresh basil | tapenade | frozen pastry puff sheets,"fresh basil
+fresh mozzarella
+frozen pastry puff sheets
+grated parmesan cheese
+sliced tomatoes
+tapenade",embedding_only_rescue,french,italian,italian,french,0.6523906588554382,0.8487386107444763,0.6063788533210754,0.5407713055610657
+0,34100,33271,mexican,cheddar cheese | chicken breasts | greek yogurt | pepper | salt | ground cumin | black beans | chili powder | cooked quinoa | fresh spinach | cherry tomatoes | greek style plain yogurt,"black beans
+cheddar cheese
+cherry tomatoes
+chicken breasts
+chili powder
+cooked quinoa
+fresh spinach
+greek style plain yogurt
+greek yogurt
+ground cumin
+pepper
+salt",embedding_only_rescue,greek,mexican,mexican,greek,0.8405262231826782,0.8306936025619507,0.39017218351364136,0.47821512818336487
+1,29862,37939,italian,fettuccine pasta | feta cheese crumbles | fresh basil | extra-virgin olive oil | pitted kalamata olives | purple onion | tomatoes | ground black pepper,"extra-virgin olive oil
+feta cheese crumbles
+fettuccine pasta
+fresh basil
+ground black pepper
+pitted kalamata olives
+purple onion
+tomatoes",embedding_only_rescue,greek,italian,greek,greek,0.7599771022796631,0.7677951455116272,0.5993716716766357,0.7132070064544678
+1,23187,39911,cajun_creole,sugar | butter | garlic | okra | crab meat | dried thyme | sirloin steak | all-purpose flour | large shrimp | andouille sausage | salt and ground black pepper | worcestershire sauce | yellow onion | water | lemon | chopped celery | roasted tomatoes,"all-purpose flour
+andouille sausage
+butter
+chopped celery
+crab meat
+dried thyme
+garlic
+large shrimp
+lemon
+okra
+roasted tomatoes
+salt and ground black pepper
+sirloin steak
+sugar
+water
+worcestershire sauce
+yellow onion",embedding_only_rescue,southern_us,cajun_creole,cajun_creole,southern_us,0.5542981624603271,0.7667756676673889,0.7463821172714233,0.5118201375007629
+0,8919,32486,indian,red chili powder | black pepper | bell pepper | oil | ground turmeric | chat masala | garam masala | salt | onions | ajwain | coriander powder | curds | bamboo shoots | garlic paste | amchur | paneer | jeera,"ajwain
+amchur
+bamboo shoots
+bell pepper
+black pepper
+chat masala
+coriander powder
+curds
+garam masala
+garlic paste
+ground turmeric
+jeera
+oil
+onions
+paneer
+red chili powder
+salt",embedding_only_rescue,japanese,indian,indian,japanese,0.49961161613464355,0.7485824227333069,0.5065935850143433,0.7261866331100464
+0,11435,13048,italian,spinach | garlic cloves | greens | pitted kalamata olives | flat leaf parsley | penne | feta cheese crumbles | extra-virgin olive oil | grated lemon peel,"extra-virgin olive oil
+feta cheese crumbles
+flat leaf parsley
+garlic cloves
+grated lemon peel
+greens
+penne
+pitted kalamata olives
+spinach",embedding_only_rescue,greek,italian,greek,greek,0.8099634051322937,0.7482102513313293,0.7624333500862122,0.5771661400794983
+2,24650,26805,italian,minced garlic | crushed red pepper | capers | olive oil | anchovy fillets | crushed tomatoes | chopped onion | pitted kalamata olives | ground black pepper | herbes de provence,"anchovy fillets
+capers
+chopped onion
+crushed red pepper
+crushed tomatoes
+ground black pepper
+herbes de provence
+minced garlic
+olive oil
+pitted kalamata olives",embedding_only_rescue,french,italian,italian,french,0.5380020141601562,0.7364620566368103,0.6998501420021057,0.5577249526977539
+2,9500,10923,italian,black pepper | fresh thyme | onions | biscuits | olive oil | butternut squash | kosher salt | cannellini beans | spinach | parmesan cheese | diced tomatoes,"biscuits
+black pepper
+butternut squash
+cannellini beans
+diced tomatoes
+fresh thyme
+kosher salt
+olive oil
+onions
+parmesan cheese
+spinach",tfidf_only_rescue,italian,southern_us,italian,southern_us,0.9294070601463318,0.5891873836517334,0.5948121547698975,0.624354898929596
+1,34208,18786,mexican,mayonaise | lime juice | lime | chicken breasts | garlic | bbq sauce | black beans | milk | bibb lettuce | buttermilk | cayenne pepper | ground cumin | black pepper | fresh cilantro | granulated sugar | chili powder | salt | cumin | white vinegar | pepper | corn | barbecue sauce | extra-virgin olive oil | garlic cloves,"barbecue sauce
+bbq sauce
+bibb lettuce
+black beans
+black pepper
+buttermilk
+cayenne pepper
+chicken breasts
+chili powder
+corn
+cumin
+extra-virgin olive oil
+fresh cilantro
+garlic
+garlic cloves
+granulated sugar
+ground cumin
+lime
+lime juice
+mayonaise
+milk
+pepper
+salt
+white vinegar",tfidf_only_rescue,mexican,southern_us,mexican,southern_us,0.8993446826934814,0.8231574296951294,0.5463036894798279,0.906279981136322
+2,21668,40930,japanese,water | white miso | ponzu | scallions | olive oil | sesame oil | edamame | soy sauce | shiitake | napa cabbage | firm tofu | dumpling wrappers | chilegarlic sauce | rice vinegar | corn starch,"chilegarlic sauce
+corn starch
+dumpling wrappers
+edamame
+firm tofu
+napa cabbage
+olive oil
+ponzu
+rice vinegar
+scallions
+sesame oil
+shiitake
+soy sauce
+water
+white miso",tfidf_only_rescue,japanese,chinese,japanese,chinese,0.895193338394165,0.6174115538597107,0.794990599155426,0.6603480577468872
+1,34654,13592,cajun_creole,ground black pepper | salt | creole seasoning | vegetable oil | hot sauce | meat | all-purpose flour | buttermilk | cayenne pepper,"all-purpose flour
+buttermilk
+cayenne pepper
+creole seasoning
+ground black pepper
+hot sauce
+meat
+salt
+vegetable oil",tfidf_only_rescue,cajun_creole,southern_us,cajun_creole,southern_us,0.8738753199577332,0.673347532749176,0.7249765992164612,0.538597047328949
+1,1205,43627,southern_us,fresh ginger | dark sesame oil | turnip greens | salt | collard greens | chile pepper | garlic cloves | pepper | chopped onion,"chile pepper
+chopped onion
+collard greens
+dark sesame oil
+fresh ginger
+garlic cloves
+pepper
+salt
+turnip greens",tfidf_only_rescue,southern_us,chinese,southern_us,korean,0.8672567009925842,0.2952170968055725,0.539438009262085,0.3081453740596771
+2,11635,37595,mexican,black pepper | salt | lime | fresh coriander | green chilies | tomatoes | purple onion,"black pepper
+fresh coriander
+green chilies
+lime
+purple onion
+salt
+tomatoes",tfidf_only_rescue,mexican,indian,mexican,indian,0.860802948474884,0.6193399429321289,0.6756490468978882,0.6550670266151428
+1,23339,19838,thai,fish sauce | soy sauce | thai basil | rice vermicelli | tamarind paste | sugar | fresh coriander | spring onions | garlic | beansprouts | brown sugar | chili pepper | shredded carrots | dipping sauces | rice | tofu | red chili peppers | water | arrowroot powder | rice vinegar | cooked shrimp,"arrowroot powder
+beansprouts
+brown sugar
+chili pepper
+cooked shrimp
+dipping sauces
+fish sauce
+fresh coriander
+garlic
+red chili peppers
+rice
+rice vermicelli
+rice vinegar
+shredded carrots
+soy sauce
+spring onions
+sugar
+tamarind paste
+thai basil
+tofu
+water",tfidf_only_rescue,thai,vietnamese,thai,vietnamese,0.8311841487884521,0.5922276377677917,0.6617927551269531,0.5135051608085632
+2,4570,18579,thai,sugar | thai chile | sliced shallots | fish sauce | Thai chili paste | low salt chicken broth | sliced green onions | Boston lettuce | lemongrass | fresh mint | ground chicken | cilantro leaves | fresh lime juice,"boston lettuce
+cilantro leaves
+fish sauce
+fresh lime juice
+fresh mint
+ground chicken
+lemongrass
+low salt chicken broth
+sliced green onions
+sliced shallots
+sugar
+thai chile
+thai chili paste",tfidf_only_rescue,thai,vietnamese,thai,vietnamese,0.8274039030075073,0.5500274300575256,0.7124511003494263,0.558981716632843
+2,35753,13002,indian,olive oil | chickpeas | ground cloves | sea salt | ground ginger | cinnamon | allspice | curry powder | cayenne pepper,"allspice
+cayenne pepper
+chickpeas
+cinnamon
+curry powder
+ground cloves
+ground ginger
+olive oil
+sea salt",fusion_regression,indian,indian,moroccan,moroccan,0.3907756805419922,0.3398068845272064,0.6189942359924316,0.604919970035553
+2,15136,30679,mexican,black beans | cilantro | red bell pepper | cumin | olive oil | salt | onions | water | garlic | bay leaf | black pepper | red wine vinegar | scallions | oregano,"bay leaf
+black beans
+black pepper
+cilantro
+cumin
+garlic
+olive oil
+onions
+oregano
+red bell pepper
+red wine vinegar
+salt
+scallions
+water",fusion_regression,mexican,mexican,brazilian,brazilian,0.3859640061855316,0.5294677019119263,0.5760509371757507,0.4554838538169861
+1,20252,17454,chinese,flank steak | red bell pepper | peeled fresh ginger | rice vinegar | canola oil | lower sodium soy sauce | yellow bell pepper | toasted sesame seeds | green onions | garlic chili sauce,"canola oil
+flank steak
+garlic chili sauce
+green onions
+lower sodium soy sauce
+peeled fresh ginger
+red bell pepper
+rice vinegar
+toasted sesame seeds
+yellow bell pepper",fusion_regression,chinese,chinese,korean,korean,0.4510129392147064,0.43945232033729553,0.528587818145752,0.6607480645179749
+1,38852,45393,chinese,crushed red pepper | toasted sesame seeds | reduced sodium soy sauce | scallions | canola oil | rice vinegar | spaghetti | sesame oil | red bell pepper,"canola oil
+crushed red pepper
+red bell pepper
+reduced sodium soy sauce
+rice vinegar
+scallions
+sesame oil
+spaghetti
+toasted sesame seeds",fusion_regression,chinese,chinese,korean,korean,0.4879013001918793,0.4261592924594879,0.5183700323104858,0.5532510280609131
+1,14227,2873,italian,eggs | extra-virgin olive oil | pepper | tomatoes | salt,"eggs
+extra-virgin olive oil
+pepper
+salt
+tomatoes",fusion_regression,italian,italian,spanish,spanish,0.4751080274581909,0.4260329604148865,0.49461668729782104,0.5966894030570984
+2,13126,6233,italian,crushed red pepper flakes | yellow onion | feta cheese | garlic | chopped bell pepper | extra-virgin olive oil | thin pizza crust | herbs | salt,"chopped bell pepper
+crushed red pepper flakes
+extra-virgin olive oil
+feta cheese
+garlic
+herbs
+salt
+thin pizza crust
+yellow onion",fusion_regression,italian,italian,greek,greek,0.5777033567428589,0.4721691310405731,0.48486149311065674,0.5132863521575928
+1,17022,14914,italian,olive oil | grated parmesan cheese | salt | ground black pepper | bacon slices | light cream | butter | fresh parsley | cauliflower | large eggs | garlic,"bacon slices
+butter
+cauliflower
+fresh parsley
+garlic
+grated parmesan cheese
+ground black pepper
+large eggs
+light cream
+olive oil
+salt",fusion_regression,italian,italian,french,french,0.5397343635559082,0.30790358781814575,0.4471544325351715,0.5506710410118103
+1,14483,12077,french,clove | day old bread | sea salt | carrots | celery root | turnips | horseradish | bay leaves | bouquet garni | peppercorns | mustard | leeks | garlic | onions | rutabaga | beef | cornichons | pickled onion | marrow bones,"bay leaves
+beef
+bouquet garni
+carrots
+celery root
+clove
+cornichons
+day old bread
+garlic
+horseradish
+leeks
+marrow bones
+mustard
+onions
+peppercorns
+pickled onion
+rutabaga
+sea salt
+turnips",fusion_regression,french,french,british,british,0.4643633961677551,0.2938535213470459,0.44462907314300537,0.5576782822608948
+1,26058,23007,filipino,tomatoes | shredded lettuce | minced onion | ground beef | American cheese | roasted garlic | flour tortillas | peppercorns,"american cheese
+flour tortillas
+ground beef
+minced onion
+peppercorns
+roasted garlic
+shredded lettuce
+tomatoes",all_methods_fail,mexican,mexican,mexican,mexican,0.997053861618042,0.9924408197402954,0.9868034720420837,0.9998538494110107
+2,20827,12387,irish,mozzarella cheese | sweet italian sausage | ground lamb | garlic | italian seasoning | parmigiano reggiano cheese | provolone cheese | tomato sauce | crushed red pepper | rigatoni,"crushed red pepper
+garlic
+ground lamb
+italian seasoning
+mozzarella cheese
+parmigiano reggiano cheese
+provolone cheese
+rigatoni
+sweet italian sausage
+tomato sauce",all_methods_fail,italian,italian,italian,italian,0.9993159770965576,0.9931128621101379,0.9755544066429138,0.9994717240333557
+2,25136,19090,spanish,olive oil | vegetable oil | poblano chiles | onions | ground cumin | zucchini | beef broth | fresh lime juice | long grain white rice | kosher salt | large eggs | garlic cloves | ground beef | dried oregano | panko | ancho powder | corn tortillas | chopped cilantro fresh,"ancho powder
+beef broth
+chopped cilantro fresh
+corn tortillas
+dried oregano
+fresh lime juice
+garlic cloves
+ground beef
+ground cumin
+kosher salt
+large eggs
+long grain white rice
+olive oil
+onions
+panko
+poblano chiles
+vegetable oil
+zucchini",all_methods_fail,mexican,mexican,mexican,mexican,0.9988269209861755,0.9780454635620117,0.9877805709838867,0.9985450506210327
+0,22496,27654,southern_us,avocado | salt | tomatillos | Anaheim chile | chopped cilantro fresh | black beans | fresh lime juice,"anaheim chile
+avocado
+black beans
+chopped cilantro fresh
+fresh lime juice
+salt
+tomatillos",all_methods_fail,mexican,mexican,mexican,mexican,0.9989268183708191,0.9940927624702454,0.9862149357795715,0.9983533620834351
+2,29052,9248,french,pepper | veal cutlets | asparagus spears | olive oil | fresh mushrooms | Italian cheese | prosciutto | garlic cloves | water | salt,"asparagus spears
+fresh mushrooms
+garlic cloves
+italian cheese
+olive oil
+pepper
+prosciutto
+salt
+veal cutlets
+water",all_methods_fail,italian,italian,italian,italian,0.9968891739845276,0.981122612953186,0.9743946194648743,0.998347282409668
+2,11468,41898,spanish,water | green chile | chunky salsa | black beans | fresh cilantro,"black beans
+chunky salsa
+fresh cilantro
+green chile
+water",all_methods_fail,mexican,mexican,mexican,mexican,0.9929559230804443,0.9955627918243408,0.9882240295410156,0.9981139898300171
+2,16311,26668,french,grated parmesan cheese | olive oil | fresh basil leaves | garlic,"fresh basil leaves
+garlic
+grated parmesan cheese
+olive oil",all_methods_fail,italian,italian,italian,italian,0.9968380928039551,0.993370771408081,0.9755088090896606,0.9980008006095886
+2,4791,28983,mexican,grated parmesan cheese | angel hair,"angel hair
+grated parmesan cheese",all_methods_fail,italian,italian,italian,italian,0.9867505431175232,0.99406898021698,0.9750726819038391,0.997979462146759

@@ -1,0 +1,63 @@
+{
+  "primary_bootstrap_embedding_minus_tfidf": {
+    "difference": -0.05855893880165963,
+    "ci_95_low": -0.06524977860313827,
+    "ci_95_high": -0.052335828666456696
+  },
+  "dataset_summary": {
+    "recipes": 39774,
+    "groups": 39242,
+    "ambiguous_groups": 14,
+    "ambiguous_recipes": 30
+  },
+  "accuracy_100": {
+    "tfidf": 0.7820448533598748,
+    "embedding": 0.7630854823405455,
+    "probability_fusion": 0.7951686619967298,
+    "feature_fusion": 0.800171969021664
+  },
+  "macro_f1_100_by_fold": {
+    "tfidf": [
+      0.6986942225675087,
+      0.7079798512430918,
+      0.70760676932568
+    ],
+    "embedding": [
+      0.6397375481847741,
+      0.6371762948518943,
+      0.6616901836946332
+    ],
+    "probability_fusion": [
+      0.7153716805977567,
+      0.7216973010085304,
+      0.7228263334038506
+    ],
+    "feature_fusion": [
+      0.7159860679225349,
+      0.7268499775140183,
+      0.7336289275165285
+    ]
+  },
+  "fusion_bootstrap_vs_tfidf": {
+    "probability_fusion": {
+      "difference": 0.015204823957952382,
+      "ci_95_low": 0.011924440904927152,
+      "ci_95_high": 0.01843891848007708,
+      "n_bootstrap": 2000
+    },
+    "feature_fusion": {
+      "difference": 0.02072804327226707,
+      "ci_95_low": 0.01608453933659572,
+      "ci_95_high": 0.025213041408223575,
+      "n_bootstrap": 2000
+    }
+  },
+  "error_categories_100": {
+    "feature_fusion_rescue": 519,
+    "probability_fusion_rescue": 72,
+    "embedding_only_rescue": 756,
+    "tfidf_only_rescue": 856,
+    "fusion_regression": 30,
+    "all_methods_fail": 6053
+  }
+}

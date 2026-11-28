@@ -1,0 +1,17 @@
+proportion,stacker,mean_macro_f1,sd_macro_f1,folds
+2,adam_stacker_replicated,0.08484,0.005117,3
+2,lbfgs_stacker_logprob,0.380061,0.012732,3
+2,steps_adam_stacker_replicated,60,,1
+2,steps_lbfgs_stacker_logprob,810,,1
+5,adam_stacker_replicated,0.233615,0.01067,3
+5,lbfgs_stacker_logprob,0.506238,0.018024,3
+5,steps_adam_stacker_replicated,180,,1
+5,steps_lbfgs_stacker_logprob,1050,,1
+10,adam_stacker_replicated,0.454926,0.017395,3
+10,lbfgs_stacker_logprob,0.581852,0.015864,3
+10,steps_adam_stacker_replicated,300,,1
+10,steps_lbfgs_stacker_logprob,1053,,1
+20,adam_stacker_replicated,0.6437,0.001156,3
+20,lbfgs_stacker_logprob,0.647129,0.004749,3
+20,steps_adam_stacker_replicated,540,,1
+20,steps_lbfgs_stacker_logprob,585,,1

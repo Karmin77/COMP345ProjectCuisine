@@ -35,3 +35,11 @@ poster/render/
 
 # Jupyter-generated temporary state
 .ipynb_checkpoints/
+
+# Local virtual environments
+.appenv/
+.venv/
+
+# Diagnostic run logs and per-fold prediction archives (summaries are kept)
+artifacts/why/logs/
+artifacts/why/*_preds_fold*.npz

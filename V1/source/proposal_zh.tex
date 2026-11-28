@@ -1,0 +1,133 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimSun}[BoldFont=SimHei]
+\setCJKsansfont{SimHei}
+\setCJKmonofont{Consolas}[Scale=0.92]
+
+\definecolor{navy}{HTML}{1B365D}
+
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.05em}{0.4em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy} COMP 345 \textperiodcentered\ 机器学习基础 \textperiodcentered\ 2026 秋}
+\fancyhead[R]{\small\color{navy} Rice University}
+\fancyfoot[L]{\small 学期项目提案草稿}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setlist[itemize]{leftmargin=1.35em, itemsep=0.15em, topsep=0.25em}
+\setstretch{1.12}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\small\bfseries\color{navy} COMP 345 学期项目提案}\\[0.3em]
+{\LARGE\bfseries\color{navy} 冻住 LLM Embedding 不必优于 TF--IDF}\\[0.12em]
+{\large\bfseries\color{navy} 从食材列表预测菜系}\\[0.55em]
+{\normalsize \textbf{团队：}Ruoyu Gu 与 \underline{\hspace{2.2in}}}\\[0.12em]
+{\normalsize \textbf{项目类型：}Representations（表示）}\\[0.1em]
+{\normalsize 2026 年 9 月 6 日}
+\end{center}
+
+\section{项目类型}
+
+\textbf{Representations（表示）。} 对同一份食材列表比较两种表示：经典 TF--IDF，以及冻住的 Gemini embedding。两种表示都用同一类线性探针做分类。
+
+\section{假设}
+
+在仅用食材列表预测菜系、且两种特征都送入同一线性探针时，冻住 LLM embedding 不会比 TF--IDF 得到更高的 macro-F1（预先约定：embedding 探针的测试 macro-F1 比 TF--IDF 高出不足 2 个百分点）。
+
+\section{项目设置}
+
+\paragraph{数据集。}
+What's Cooking（Yummly），20 类菜系分类。每条有标签样本包含食谱 id、菜系标签，以及无序的食材字符串列表。使用全部 39{,}774 条有标签食谱，在任何建模之前冻结一次分层 train/validation/test 划分（约 70 / 15 / 15）。官方无标签测试文件不用于评分。
+
+\paragraph{LLM。}
+Google Gemini embedding API，模型 \texttt{gemini-embedding-001}。模型冻住：每道食谱调用一次 API，将食材列表拼成一句，把向量存盘。生成脚本与分析脚本分开。不微调 LLM。
+
+\paragraph{基线表示。}
+小写食材 token 上的 TF--IDF，词表只在训练集上拟合。
+
+\section{输入、输出、模型类、损失、优化器与学习内容}
+
+\paragraph{输入。}
+食谱 $x$：食材字符串列表（无用量、无步骤）。
+
+\paragraph{输出。}
+20 类中的一个菜系标签 $\hat{y}$（例如 Italian、Mexican、Indian、Chinese）。
+
+\paragraph{模型类。}
+对每种表示 $z(x)$，线性探针
+\[
+f_\theta(z)=\mathrm{softmax}(Wz+b),\qquad W\in\mathbb{R}^{20\times \dim(z)}.
+\]
+TF--IDF 探针与 embedding 探针属于同一类（多项逻辑回归），分别训练，不共享权重。不在其中一臂单独使用非线性头。
+
+\paragraph{损失。}
+$f_\theta(z(x))$ 与金标菜系之间的多类交叉熵，$W$ 上可选 $\ell_2$ 正则。
+
+\paragraph{优化器。}
+PyTorch 中的 Adam，学习率与 $\ell_2$ 在验证集上选择。同时用 scikit-learn 拟合带 $\ell_2$ 的逻辑回归，作为同一假设类中的估计器。
+
+\paragraph{学习什么。}
+仅各特征族的新探针权重 $\theta=(W,b)$。Gemini embedding 模型冻住（无微调权重）。TF--IDF 在训练集拟合词表后是固定变换。不学习新提示。
+
+\paragraph{流水线。}
+\begin{itemize}
+  \item TF--IDF 臂：$x\mapsto \phi_{\mathrm{tfidf}}(x)\in\mathbb{R}^{V}\mapsto$ 线性探针 $\mapsto\hat{y}$。
+  \item LLM 臂：$x\mapsto$ 冻住 Gemini embedding $e(x)\in\mathbb{R}^{d}\mapsto$ 线性探针 $\mapsto\hat{y}$。
+\end{itemize}
+
+\section{模型评价}
+
+\paragraph{主指标。}
+Macro-F1：20 个 one-vs-rest F1 的不加权平均。类别不均衡（Italian 约 19.7\%，Mexican 约 16.2\%，Brazilian 约 1.2\%），准确率会被多数类主导。
+
+\paragraph{辅指标。}
+准确率（Kaggle 原指标）以及每类 F1（用于分析，不用于预先约定的判定）。
+
+\paragraph{基准。}
+TF--IDF 加同一线性探针。LLM 系统是同一探针加在冻住 embedding 上。对应课程模板：经典特征上的模型，对比冻住基础模型特征上的模型。
+
+\paragraph{相对基准的预期结果。}
+我们预期 embedding 探针相对 TF--IDF，测试 macro-F1 不会提高 2 个百分点或更多。若如此，则支持假设。若至少提高 2 个 macro-F1 百分点，则假设被推翻。该结果仍然有信息量：说明即使输入已是词袋，稠密编码器仍提供了线性可读的信号。
+
+将另报学习曲线（100 / 500 / 2000 / 全量训练食谱）作为样本效率的诊断，不作为第二条假设。
+
+\section{故障分析}
+
+终期报告将写清假设、检验该假设的实验、指标表，以及对系统行为的解释。
+
+分三问来看。
+
+\paragraph{何时出错？}
+哪些食谱会被判错菜系？预期在稀有类上错得更多（Brazilian、Russian、Jamaican、Irish，各自不足数据的 3\%），以及主料被多种菜系共用的食谱（橄榄油、番茄、蒜、酱油、辣椒），即使标志香料缺失或重叠。
+
+\paragraph{如何出错？}
+看混淆矩阵（哪一类被当成哪一类）和每类 F1。准确率可以看起来还行，少数类却全部崩掉。
+
+\paragraph{为何某种表示会出错？}
+若 TF--IDF 分错，是因为两类共用高频词，词袋里没有区分性的词。若 embedding 臂分错，则看 $e(x)$ 的 UMAP：要么两类在冻住向量空间里叠在一起（表示没有线性地编码该区别），要么已经分开但线性探针用不上。食材字符串未经规范化（\emph{garlic} 与 \emph{garlic cloves}，品牌名）。将检查轻度规范化是否足以让 macro-F1 差距越过 2 个百分点的判定线；若会，记为局限。
+
+\section*{AI 使用声明}
+
+我们使用了 Grok（xAI）协助把项目想法写成 \LaTeX\ 源码并生成 PDF，并检索了数据集与背景资料。假设、实验设计与科学主张由作者确定。
+
+\end{document}

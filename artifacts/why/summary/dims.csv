@@ -1,0 +1,15 @@
+representation,dims,mean_macro_f1,sd_macro_f1,folds
+gemini_prefix,16,0.224547,0.001936,3
+gemini_prefix,32,0.387533,0.002115,3
+gemini_prefix,64,0.531339,0.002389,3
+gemini_prefix,128,0.617834,0.006924,3
+gemini_prefix,256,0.670267,0.005347,3
+gemini_prefix,512,0.700304,0.00733,3
+gemini_prefix,768,0.711036,0.008047,3
+tfidf_svd,16,0.378217,0.0024,3
+tfidf_svd,32,0.469614,0.006547,3
+tfidf_svd,64,0.555984,0.00173,3
+tfidf_svd,128,0.617293,0.00561,3
+tfidf_svd,256,0.655291,0.004115,3
+tfidf_svd,512,0.673599,0.006669,3
+tfidf_svd,768,0.683964,0.004501,3
