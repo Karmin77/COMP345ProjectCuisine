@@ -28,16 +28,18 @@ python predict.py --ingredients "fish sauce, lime juice, rice vinegar, sugar, ga
    >= 0.02" is supported. Feature fusion is best (0.725).
 2. **Why does Gemini trail TF-IDF?** Five post-hoc experiments
    (`scripts/why_embeddings.py`) show the gap is a *probe-conditioning* effect,
-   not missing information. Gemini vectors are highly anisotropic (81% of each
-   vector's energy is a shared mean direction; random recipes have cosine 0.81)
-   and each dimension varies by only ~0.009, so a fixed weight-decay grid and a
-   fixed Adam budget leave the probe badly under-fit. Fitting the same linear
-   model to convergence on standardised embeddings gives Gemini 0.711 vs
-   TF-IDF 0.705 (+0.006 [+0.001, +0.011], still below the 0.02 threshold) and
-   0.496 vs 0.421 at 2% training. Dimensionality (E3) and non-linearity (E4)
-   are not the problem. The one genuine weakness (E5): rare signature
-   ingredients are read out of the dense vector far less reliably
-   (average precision 0.31 vs 0.62).
+   not missing information. Gemini's cuisine signal lives in coordinates of
+   scale ~0.01 (average per-coordinate SD 0.009; 81% of the average squared
+   norm is one shared direction, which the bias absorbs), so a fixed
+   weight-decay grid and a fixed Adam budget leave the probe badly under-fit.
+   Fitting the same linear model to convergence gives Gemini 0.711 vs TF-IDF
+   0.705 (+0.006 [+0.001, +0.011]) and 0.496 vs 0.421 at 2% training.
+   Dimensionality (E3) and non-linearity (E4) are not the problem. The one
+   genuine weakness (E5): rare signature ingredients are read out of the
+   dense vector far less reliably (average precision 0.31 vs 0.62).
+   **Replicated on an independent split** (`scripts/replication.py`, seed
+   2027): Gemini +0.051 [+0.045, +0.058] at 2%, tied at 100%
+   (+0.003 [-0.002, +0.009]); the preregistered protocol again under-fits it.
 3. **Probability fusion's low-data collapse** (macro-F1 0.085 at 2%) is a
    stacker that receives only 60 Adam steps; a converged stacker on the same
    inputs reaches 0.380. With all probes converged, probability fusion is the
@@ -54,7 +56,7 @@ python predict.py --ingredients "fish sauce, lime juice, rice vinegar, sugar, ga
    embedders (all-MiniLM-L6-v2, bge-base-en-v1.5, e5-base-v2) are also
    anisotropic and are also under-fit by the preregistered protocol, so the
    probing pitfall is general. But even when converged they stay 0.04-0.08
-   macro-F1 below TF-IDF: rivalling TF-IDF is specific to Gemini.
+   macro-F1 below TF-IDF: rivalling TF-IDF was seen only for Gemini.
 
 See `report/final_report.pdf` for the full write-up and `results.py` for the numbers.
 
@@ -71,6 +73,7 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | `artifacts/results/` | Preregistered study: `results.json`, summary tables, failure analysis. |
 | `artifacts/why/` | Post-hoc diagnostics: per-fold CSVs and `summary/` tables read by `results.py`. |
 | `artifacts/deeper/` | Unseen-ingredient and embedding-geometry analyses (A1, A2) read by `results.py`. |
+| `artifacts/replication/` | Fresh-split (seed 2027) replication: split manifest, per-fold CSVs, summary. |
 | `artifacts/other_embeddings/` | Geometry, probe results, and summaries for three open-source embedders (the embedding caches themselves are regenerated, not committed). |
 | `report/` | Final report (`final_report.tex/.pdf`), midterm report, figures. |
 | `slides/` | Final presentation (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `node slides/build_slides.js` (needs `npm install pptxgenjs@3.12.0`). |
@@ -147,6 +150,8 @@ Download `train.json` from <https://www.kaggle.com/c/whats-cooking> into
    python scripts/other_embeddings.py geometry --model bge
    python scripts/other_embeddings.py probes --model bge --fold 0       # folds 0, 1, 2
    python scripts/other_embeddings.py summary
+   python scripts/replication.py run --fold 0               # independent split; folds 0, 1, 2
+   python scripts/replication.py summary
    ```
 5. **Print everything:** `python results.py`
 6. **Export the demo models:** `python scripts/export_models.py` (writes `models/`).

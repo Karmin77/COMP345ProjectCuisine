@@ -254,7 +254,24 @@ def main() -> None:
     print(f"  {'Gemini':<10}{ci(why['e1_bootstrap_emb_std_minus_tfidf_lbfgs'])}")
     for key, label in (("e5", "E5"), ("bge", "BGE"), ("minilm", "MiniLM")):
         print(f"  {label:<10}{ci(osum['bootstrap_std_lbfgs_minus_tfidf_lbfgs_100'][key])}")
-    print("  -> the probing pitfall is general; rivalling TF-IDF after correction is specific to Gemini.")
+    print("  -> the probing pitfall is general; rivalling TF-IDF after correction was seen only for Gemini.")
+
+    # ------------------------------------------------------------------ 13
+    rep = rows(ROOT / "artifacts" / "replication" / "summary.csv")
+    rsum = load(ROOT / "artifacts" / "replication" / "summary.json")
+    title("Table 13. REPLICATION on an independent split (seed 2027, fixed in advance) - mean macro-F1",
+          "scripts/replication.py -> artifacts/replication/summary.csv, summary.json")
+    get = lambda p, arm: float(next(r for r in rep if r["proportion"] == p and r["arm"] == arm)["mean_macro_f1"])  # noqa: E731
+    body = []
+    for arm, label in (("tfidf_lbfgs", "TF-IDF, converged"), ("gemini_raw_adam_prereg", "Gemini, preregistered Adam"),
+                       ("gemini_std_lbfgs", "Gemini, standardised + converged")):
+        body.append([label] + [f"{get(p, arm):.3f}" for p in ("2", "20", "100")])
+    table(["Probe", "2%", "20%", "100%"], body, [34, 9, 9, 9])
+    print("\nConverged Gemini minus converged TF-IDF (paired group bootstrap):")
+    for p in ("2", "20", "100"):
+        print(f"  {p + '%':<6}{ci(rsum['bootstrap_gemini_std_minus_tfidf'][p])}")
+    for claim, ok in rsum["claims_replicated"].items():
+        print(f"  {claim}: {'replicated' if ok else 'NOT replicated'}")
     print("\nDone. Figures: report/figures/; full report: report/final_report.pdf")
 
 

@@ -91,39 +91,21 @@ function content(title, notes) {
   s.addNotes("One question: is a frozen LLM embedding a better input than classical TF-IDF for a simple classifier, and if not, why not.");
 }
 
-// 2 ---------------------------------------------------------------- problem
+// 2 ---------------------------------------------------------------- problem and setup
 {
-  const s = content("Problem and hypothesis",
-    "Ingredient lists are short and lexical. We keep the classifier fixed and change only the representation. The preregistered hypothesis is deliberately modest.");
+  const s = content("Problem, hypothesis, and setup",
+    "Ingredient lists are short and lexical. We keep the classifier fixed and change only the representation. Everything after the one-time API call runs offline; group-aware splits stop duplicate ingredient lists from leaking between train and test.");
   bullets(s, [
-    "Task: predict 1 of 20 cuisines from a recipe's ingredient list",
-    { text: "Kaggle What's Cooking: 39,774 labelled recipes, imbalanced (Italian 7,838 vs Brazilian 467)", sub: true },
-    "Question: with the same linear classifier, is a frozen LLM embedding a better input than TF-IDF?",
-    { text: "Embedding: gemini-embedding-001, 768 dims, called once through the Gemini API and cached", sub: true },
-    "Also: does the embedding help when labels are scarce? Are the two complementary (fusion)?",
+    "Task: predict 1 of 20 cuisines from an ingredient list (Kaggle What's Cooking, 39,774 recipes)",
+    "Question: with the same linear classifier, is a frozen LLM embedding (gemini-embedding-001, 768-d, via API) a better input than TF-IDF?",
     "Preregistered hypothesis: Gemini will NOT beat TF-IDF by 0.02 macro-F1 or more at 100% training",
-  ], M, 1.5, 7.4, 4.6);
-  text(s, "Example input", 8.6, 1.5, 4.1, 0.4, { fontSize: 16, bold: true });
+    "Setup: same probe softmax(Wz + b) on either representation, plus probability fusion and feature fusion",
+    "Evaluation: 3 group-aware folds x 8 training sizes (2% to 100%); macro-F1; paired group bootstrap",
+  ], M, 1.5, 7.6, 5.2, 17);
+  text(s, "Example input", 8.8, 1.5, 3.9, 0.4, { fontSize: 16, bold: true });
   text(s, "black olives\nfeta cheese crumbles\ngarbanzo beans\ngarlic\ngrape tomatoes\npepper\npurple onion\nromaine lettuce\nseasoning",
-    8.6, 1.95, 4.1, 3.2, { fontSize: 16, fontFace: "Courier New" });
-  text(s, "Label: greek", 8.6, 4.65, 4.1, 0.4, { fontSize: 16, bold: true });
-}
-
-// 3 ---------------------------------------------------------------- setup
-{
-  const s = content("Setup",
-    "Everything after the one-time API call runs offline. Group-aware splits stop duplicate ingredient lists from leaking between train and test.");
-  text(s, "Pipeline", M, 1.5, 12, 0.4, { fontSize: 18, bold: true });
-  text(s, "ingredient list  →  lowercase, sort, join  →  TF-IDF (sparse)  or  Gemini API → cached 768-d vector  →  linear softmax probe (PyTorch)  →  cuisine",
-    M, 1.95, W - 2 * M, 0.8, { fontSize: 16 });
-  bullets(s, [
-    "Same probe for both representations: softmax(Wz + b), cross-entropy, L2 penalty",
-    "Two fusion methods",
-    { text: "Probability fusion: a stacker on both models' out-of-fold class probabilities", sub: true },
-    { text: "Feature fusion: one probe on [TF-IDF | scaled Gemini]", sub: true },
-    "Evaluation: 3 group-aware outer folds x 8 training sizes (2% to 100%)",
-    "Metric: macro-F1 (all 20 cuisines weigh equally); paired group bootstrap for differences",
-  ], M, 3.0, W - 2 * M, 3.6);
+    8.8, 1.95, 3.9, 3.2, { fontSize: 16, fontFace: "Courier New" });
+  text(s, "Label: greek", 8.8, 4.65, 3.9, 0.4, { fontSize: 16, bold: true });
 }
 
 // 4 ---------------------------------------------------------------- preregistered
@@ -146,41 +128,29 @@ function content(title, notes) {
 
 // 5 ---------------------------------------------------------------- geometry
 {
-  const s = content("Why? Gemini vectors are anisotropic and tiny",
-    "Every Gemini vector points mostly in the same direction. The cuisine information lives in small deviations around it, about 0.009 per coordinate. A weight-decayed probe with a fixed Adam budget barely moves on inputs that small.");
+  const s = content("Why? The probe was under-fit, not the embedding",
+    "Every Gemini vector points mostly in the same direction; the cuisine information lives in tiny deviations around it. A weight-decayed probe with a fixed Adam budget barely moves on inputs that small. Same linear model, only the input scaling and optimiser change: converged training adds nothing for TF-IDF at full data but 0.065 for Gemini.");
   const stats = [
-    ["81%", "of each vector's energy lies in one\ndirection shared by all recipes"],
-    ["0.81", "cosine similarity between two\nrandom recipes"],
-    ["0.009", "standard deviation of a single\ncoordinate"],
+    ["81%", "of the average vector's energy lies in one direction shared by all recipes"],
+    ["0.81", "cosine similarity between two random recipes"],
+    ["0.009", "average standard deviation of one coordinate"],
   ];
   stats.forEach(([big, small], i) => {
     const x = M + i * 4.1;
-    text(s, big, x, 1.6, 3.8, 1.0, { fontSize: 48, bold: true });
-    text(s, small, x, 2.65, 3.8, 0.9, { fontSize: 16 });
+    text(s, big, x, 1.35, 3.8, 0.75, { fontSize: 36, bold: true });
+    text(s, small, x, 2.1, 3.8, 0.6, { fontSize: 14 });
   });
-  bullets(s, [
-    "Consequence: with inputs this small, a fixed weight-decay grid acts as a very strong prior and 60 Adam epochs are not enough",
-    "Evidence: in every fold and training size, the preregistered search chose the largest learning rate and the smallest weight decay, and ran to the 60-epoch cap",
-    "The probe was still improving when training stopped: it was under-fit",
-  ], M, 4.0, W - 2 * M, 2.6);
-}
-
-// 6 ---------------------------------------------------------------- E1
-{
-  const s = content("Training the same probe properly closes the gap",
-    "Same linear model; only the input scaling and the optimiser change. Converged training does nothing for TF-IDF at full data but adds 0.065 for Gemini. With only 2 percent of the data, Gemini is now clearly better.");
   table(s, [
     ["Same linear softmax probe", "2% data", "20% data", "100% data"],
     ["TF-IDF, preregistered (Adam)", "0.311", "0.612", "0.705"],
     ["TF-IDF, trained to convergence", "0.421", "0.622", "0.705"],
     ["Gemini, preregistered (Adam, raw)", "0.188", "0.582", "0.646"],
     [{ text: "Gemini, standardised + converged", bold: true }, { text: "0.496", bold: true }, { text: "0.648", bold: true }, { text: "0.711", bold: true }],
-  ], M, 1.5, [5.0, 2.0, 2.0, 2.0]);
+  ], M, 2.95, [5.0, 2.0, 2.0, 2.0], { fontSize: 15, rowH: 0.38 });
   bullets(s, [
-    "At 100%: Gemini minus TF-IDF = +0.006 [+0.001, +0.011], so the hypothesis still holds",
-    "With few labels the embedding is more sample-efficient: 0.496 vs 0.421 at 2%",
-    "Either fix alone works: standardising the inputs (0.701) or converging on raw inputs (0.710)",
-  ], M, 4.2, W - 2 * M, 2.4);
+    "With inputs this small, fixed weight decay and 60 Adam epochs under-fit: the search always picked the largest learning rate and smallest weight decay and hit the epoch cap",
+    "Trained properly, Gemini ties TF-IDF at 100% (+0.006; +0.003 on a fresh split) and beats it with few labels (0.496 vs 0.421 at 2%)",
+  ], M, 5.1, W - 2 * M, 1.8, 16);
 }
 
 // 7 ---------------------------------------------------------------- E3-E5
@@ -203,12 +173,12 @@ function content(title, notes) {
 {
   const s = content("Corrected study: all four methods with converged probes",
     "Left: the preregistered curves. Right: the same models trained to convergence. Gemini now beats TF-IDF at every training size and probability fusion no longer collapses.");
-  figure(s, "learning_curves_original_vs_corrected.png", M, 1.35, W - 2 * M, 4.4,
+  figure(s, "learning_curves_original_vs_corrected.png", M, 1.3, W - 2 * M, 4.2,
     "Learning curves: preregistered vs corrected, macro-F1 against training size");
   bullets(s, [
     "Probability fusion is fixed (its stacker had only 60 Adam steps) and is now the best method: 0.728 (+0.022 over TF-IDF)",
-    "Gemini beats TF-IDF at every training size: +0.077 at 2%, +0.006 at 100%",
-  ], M, 6.05, W - 2 * M, 1.0, 16);
+    "Replicated on an independent split (seed 2027): Gemini +0.051 [+0.045, +0.058] at 2%, tied at 100% (+0.003 [-0.002, +0.009])",
+  ], M, 5.75, W - 2 * M, 1.2, 16);
 }
 
 // 8a --------------------------------------------------------------- other embedders
@@ -230,31 +200,16 @@ function content(title, notes) {
   ], M, 4.65, W - 2 * M, 2.2, 17);
 }
 
-// 8b --------------------------------------------------------------- deeper analysis
+// 8b --------------------------------------------------------------- deeper analysis + failure analysis
 {
-  const s = content("Where Gemini helps, and what it encodes",
-    "Left: Gemini's lead is largest for recipes containing an ingredient the classifier never saw, and disappears once every ingredient has 20 or more training examples. Right: Gemini's own clusters; accuracy is high in cuisine-pure clusters and low in dish types like desserts, cakes, and drinks that span many cuisines.");
-  figure(s, "deeper_mechanism.png", M, 1.25, W - 2 * M, 4.25,
+  const s = content("Where Gemini helps, and where every method fails",
+    "Left: Gemini's lead is largest for recipes containing an ingredient the classifier never saw, and disappears once every ingredient has 20 or more training examples. Right: Gemini's own clusters; accuracy is high in cuisine-pure clusters and low in dish types like desserts, cakes, and drinks that span many cuisines. 15 percent of recipes are wrong for all methods; the big small-class losses of the preregistered run (Brazilian minus 0.22) were an under-fitting artefact and mostly vanish after correction.");
+  figure(s, "deeper_mechanism.png", M, 1.25, W - 2 * M, 4.1,
     "Accuracy gap by rarity of the rarest ingredient, and per-cluster accuracy vs cuisine purity");
   bullets(s, [
-    "Gemini wins where evidence is scarce: it maps a rare or unseen ingredient near similar ones (73% of test recipes have an unseen ingredient at 2% data, 7% at 100%)",
-    "Its largest axis is baking vs savoury, not cuisine; the hardest recipes are cakes, desserts, and drinks, whose ingredients say little about cuisine",
-  ], M, 5.7, W - 2 * M, 1.1, 16);
-}
-
-// 9 ---------------------------------------------------------------- failure analysis
-{
-  const s = content("Failure analysis",
-    "Most remaining errors are cuisines the ingredient list cannot separate. The big small-class losses of the preregistered run disappear after correction.");
-  bullets(s, [
-    "15% of recipes are wrong for all four methods",
-    "Main confusions are neighbouring cuisines:",
-    { text: "French → Italian (491), Cajun Creole → Southern US (258), Vietnamese → Thai (182)", sub: true },
-    "Example: hazelnuts, olive oil, flour, eggs, lemon (French) → every method says Italian",
-    "Preregistered Gemini lost most on small classes (Brazilian -0.22, Irish -0.12): an under-fitting effect, mostly gone after correction (right)",
-    "Remaining small losses: Vietnamese, Brazilian, Korean (condiment-defined cuisines)",
-  ], M, 1.5, 6.6, 5.3, 17);
-  figure(s, "per_class_gap.png", 7.5, 1.3, 5.3, 5.65, "Per-class F1 gap, Gemini minus TF-IDF, before and after correction");
+    "Gemini wins where evidence is scarce: it places a rare or unseen ingredient near similar ones (73% of test recipes have an unseen ingredient at 2% data, 7% at 100%)",
+    "Errors concentrate in cuisine-mixed dish types (cakes, desserts, drinks, breads: 60-66% accuracy) and neighbouring cuisines (French \u2192 Italian, Cajun \u2192 Southern US)",
+  ], M, 5.55, W - 2 * M, 1.3, 16);
 }
 
 // 10 --------------------------------------------------------------- conclusions

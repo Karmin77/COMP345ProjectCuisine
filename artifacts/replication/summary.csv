@@ -1,0 +1,10 @@
+proportion,arm,mean_macro_f1,sd_macro_f1,folds
+2,tfidf_lbfgs,0.430772,0.009248,3
+2,gemini_std_lbfgs,0.482149,0.01583,3
+2,gemini_raw_adam_prereg,0.192122,0.009553,3
+20,tfidf_lbfgs,0.615321,0.008187,3
+20,gemini_std_lbfgs,0.641798,0.008505,3
+20,gemini_raw_adam_prereg,0.568347,0.014138,3
+100,tfidf_lbfgs,0.709344,0.003513,3
+100,gemini_std_lbfgs,0.712524,0.007106,3
+100,gemini_raw_adam_prereg,0.646273,0.011807,3

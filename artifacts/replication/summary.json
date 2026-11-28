@@ -1,0 +1,25 @@
+{
+  "seed": 2027,
+  "bootstrap_gemini_std_minus_tfidf": {
+    "2": {
+      "difference": 0.0514,
+      "ci_95_low": 0.0449,
+      "ci_95_high": 0.0582
+    },
+    "20": {
+      "difference": 0.0265,
+      "ci_95_low": 0.0204,
+      "ci_95_high": 0.0329
+    },
+    "100": {
+      "difference": 0.0032,
+      "ci_95_low": -0.0023,
+      "ci_95_high": 0.0085
+    }
+  },
+  "claims_replicated": {
+    "C1_converged_gap_100_within_0.02": true,
+    "C2_gemini_beats_tfidf_at_2pct": true,
+    "C3_adam_underfits_gemini_at_all_sizes": true
+  }
+}
