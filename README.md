@@ -42,6 +42,14 @@ python predict.py --ingredients "fish sauce, lime juice, rice vinegar, sugar, ga
    stacker that receives only 60 Adam steps; a converged stacker on the same
    inputs reaches 0.380. With all probes converged, probability fusion is the
    best method (0.728, +0.022 over TF-IDF).
+4. **Where Gemini helps and what it encodes** (`scripts/deeper_analysis.py`).
+   Gemini's lead is confined to recipes whose rarest ingredient has little or
+   no training evidence (+2.5 to +6.2 accuracy points when it was unseen,
+   about zero once every ingredient has >= 20 examples); 73% of test recipes
+   contain an unseen ingredient at 2% training, 7% at 100%. Its largest
+   principal axis is baking vs savoury rather than cuisine, and the hardest
+   recipes for every method are cuisine-mixed dish types (cakes, desserts,
+   drinks, breads; accuracy 0.60-0.66 vs 0.91 in cuisine-pure clusters).
 
 See `report/final_report.pdf` for the full write-up and `results.py` for the numbers.
 
@@ -57,6 +65,7 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | `scripts/` | Experiment, analysis, diagnostic, export, and figure scripts (listed below). |
 | `artifacts/results/` | Preregistered study: `results.json`, summary tables, failure analysis. |
 | `artifacts/why/` | Post-hoc diagnostics: per-fold CSVs and `summary/` tables read by `results.py`. |
+| `artifacts/deeper/` | Unseen-ingredient and embedding-geometry analyses (A1, A2) read by `results.py`. |
 | `report/` | Final report (`final_report.tex/.pdf`), midterm report, figures. |
 | `slides/` | Final presentation (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `node slides/build_slides.js` (needs `npm install pptxgenjs@3.12.0`). |
 | `demo/` | Demo notebooks (offline, read saved artifacts only). |
@@ -124,6 +133,9 @@ Download `train.json` from <https://www.kaggle.com/c/whats-cooking> into
    python scripts/fusion_diagnosis.py stacker --fold 0      # probability-fusion diagnosis
    python scripts/fusion_diagnosis.py corrected --fold 0    # four methods, converged probes
    python scripts/summarize_why.py                          # summary CSVs + report figures
+   python scripts/deeper_analysis.py oov                    # A1 unseen/rare-ingredient mechanism
+   python scripts/deeper_analysis.py axes                   # A2 principal axes and clusters
+   python scripts/deeper_analysis.py figures                # A1/A2 report figure
    ```
 5. **Print everything:** `python results.py`
 6. **Export the demo models:** `python scripts/export_models.py` (writes `models/`).

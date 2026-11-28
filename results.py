@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent
 PRE = ROOT / "artifacts" / "results" / "summary"
 WHY = ROOT / "artifacts" / "why"
 WHY_SUM = WHY / "summary"
+DEEP = ROOT / "artifacts" / "deeper"
 METHODS = ("tfidf", "embedding", "probability_fusion", "feature_fusion")
 NAME = {"tfidf": "TF-IDF", "embedding": "Gemini embedding", "probability_fusion": "Probability fusion",
         "feature_fusion": "Feature fusion"}
@@ -181,6 +182,51 @@ def main() -> None:
     print("\nPaired group bootstrap at 100% (corrected), difference vs TF-IDF [95% CI]:")
     for m in ("embedding", "probability_fusion", "feature_fusion"):
         print(f"  {NAME[m]:<19} {ci(why[f'corrected_bootstrap_{m}_minus_tfidf'])}")
+
+    # ------------------------------------------------------------------ 10
+    exp = rows(DEEP / "oov_exposure.csv")
+    rar = rows(DEEP / "rarity_accuracy.csv")
+    title("Table 10. DEEPER (A1): Gemini's lead comes from ingredients the classifier has little evidence about",
+          "scripts/deeper_analysis.py oov -> artifacts/deeper/oov_exposure.csv, rarity_accuracy.csv")
+    print("Test recipes containing an ingredient never seen in the training subset (corrected study):")
+    print("  " + "  ".join(f"{r['proportion']}%: {float(r['recipes_with_unseen_ingredient']):.0%}" for r in exp))
+    print("\nAccuracy gap, Gemini - TF-IDF (points), by training count of the recipe's rarest ingredient:")
+    bins = ["0 (unseen)", "1-4", "5-19", "20-99", ">= 100"]
+    body = []
+    for p in ("10", "20", "100"):
+        line = [f"{p}% training"]
+        for b in bins:
+            r = next((x for x in rar if x["proportion"] == p and x["rarest_ingredient_train_count"] == b), None)
+            line.append("-" if r is None or int(r["recipes"]) < 200 else f"{float(r['gemini_minus_tfidf']) * 100:+.1f}")
+        body.append(line)
+    table(["Training size", "unseen", "1-4", "5-19", "20-99", "100+"], body, [16, 10, 10, 10, 10, 10])
+
+    # ------------------------------------------------------------------ 11
+    deep = load(DEEP / "variance_about_cuisine.json")
+    axes = rows(DEEP / "gemini_principal_axes.csv")
+    title("Table 11. DEEPER (A2): what Gemini's geometry encodes - cuisine AND dish type",
+          "scripts/deeper_analysis.py axes -> artifacts/deeper/*.csv, variance_about_cuisine.json")
+    print("Top principal axes of the centred Gemini embedding (eta2 = share of the axis explained by cuisine):")
+    for r in axes[:4]:
+        print(f"  PC{r['axis']}  var {float(r['variance_share']):.1%}  eta2 {float(r['cuisine_eta2']):.2f}   "
+              f"+ {r['positive_end_ingredients'].split('; ')[0]}, {r['positive_end_ingredients'].split('; ')[1]}  vs  "
+              f"- {r['negative_end_ingredients'].split('; ')[0]}, {r['negative_end_ingredients'].split('; ')[1]}")
+    t10 = deep["top10_axes"]
+    print(f"  Top-10 axes: {t10['axes_with_cuisine_eta2_below_0.15']} of 10 have cuisine eta2 < 0.15 "
+          f"(variance-weighted eta2 {t10['variance_weighted_cuisine_eta2']:.2f})")
+    print(f"Variance explained by cuisine overall: Gemini {deep['gemini_centred']:.3f} vs TF-IDF (SVD-768) "
+          f"{deep['tfidf_svd768']:.3f}")
+    ca = deep["cluster_accuracy"]
+    mixed = ca["mixed_clusters(>=5 cuisines over 5%)"]
+    pure = ca["pure_clusters(<=2 cuisines over 5%)"]
+    print("\n20 k-means clusters of Gemini vectors, accuracy of the corrected probes inside each cluster:")
+    table(["Cluster type", "Clusters", "Recipes", "Acc TF-IDF", "Acc Gemini"], [
+        ["cuisine-mixed (>= 5 cuisines)", str(mixed["clusters"]), f"{mixed['recipes']:,}",
+         f"{mixed['acc_tfidf']:.3f}", f"{mixed['acc_gemini']:.3f}"],
+        ["near-pure (<= 2 cuisines)", str(pure["clusters"]), f"{pure['recipes']:,}",
+         f"{pure['acc_tfidf']:.3f}", f"{pure['acc_gemini']:.3f}"]], [32, 10, 10, 12, 12])
+    rho = ca["spearman_majority_share_vs_acc_gemini"]
+    print(f"  Spearman(cluster purity, Gemini accuracy) = {rho[0]:.2f} (p = {rho[1]:.4f})")
     print("\nDone. Figures: report/figures/; full report: report/final_report.pdf")
 
 

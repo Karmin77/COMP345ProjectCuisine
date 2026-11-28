@@ -1,0 +1,3 @@
+representation,clusters,nmi_with_cuisine,cuisine_purity
+gemini_standardised,20,0.3564,0.504
+tfidf_svd768,20,0.3084,0.4696

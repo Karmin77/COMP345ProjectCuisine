@@ -1,0 +1,21 @@
+cluster,recipes,top_cuisines,cuisines_over_5pct,majority_share,acc_tfidf,acc_gemini,distinctive_ingredients
+14,2947,mexican 97%; southern_us 1%; spanish 1%,1,0.9695,0.9698,0.9732,enchilada sauce; refried beans; taco seasoning; taco seasoning mix; mexican cheese blend; salsa
+10,2629,southern_us 36%; italian 16%; french 10%,6,0.3598,0.725,0.7318,green tomatoes; 1% low-fat milk; grits; cornmeal; catfish fillets; sharp cheddar cheese
+1,2611,italian 53%; greek 16%; french 10%,4,0.5301,0.7683,0.7748,pitted kalamata olives; balsamic vinegar; pizza doughs; feta cheese crumbles; baguette; italian bread
+8,2412,italian 23%; indian 20%; mexican 17%,7,0.2309,0.8134,0.8275,boneless skinless chicken breast halves; chicken breast halves; boneless skinless chicken breasts; boneless chicken skinless thigh; chicken thighs; chicken
+11,2392,southern_us 39%; italian 13%; french 12%,5,0.3875,0.6405,0.658,baking soda; baking powder; cake flour; confectioners sugar; buttermilk; vanilla extract
+3,2365,southern_us 25%; french 21%; italian 14%,5,0.2474,0.6148,0.6266,sweetened condensed milk; vanilla beans; unflavored gelatin; semisweet chocolate; bittersweet chocolate; light corn syrup
+6,2310,italian 23%; french 18%; southern_us 11%,6,0.2251,0.7273,0.7403,beef broth; beef stock; thyme sprigs; cannellini beans; red wine; dry red wine
+9,2295,chinese 37%; japanese 33%; korean 18%,3,0.3739,0.8017,0.81,dashi; kimchi; mirin; dried shiitake mushrooms; toasted sesame oil; wonton wrappers
+7,2237,indian 82%; moroccan 9%; japanese 4%,2,0.8163,0.8963,0.8945,curry leaves; coriander powder; paneer; black mustard seeds; mustard seeds; garam masala
+15,2179,italian 26%; french 22%; greek 9%,7,0.2575,0.6641,0.6916,catfish fillets; fresh tarragon; sea scallops; lemon wedge; mussels; anchovy fillets
+4,2040,mexican 87%; indian 3%; spanish 3%,1,0.8745,0.9127,0.9098,avocado; tomatillos; cotija; fresh lime juice; chopped cilantro fresh; jalapeno chilies
+2,1896,thai 58%; vietnamese 25%; chinese 5%,2,0.5844,0.7774,0.7653,rice noodles; kaffir lime leaves; lemongrass; red curry paste; thai red curry paste; fish sauce
+5,1754,italian 93%; greek 2%; french 2%,1,0.9253,0.9379,0.9436,fettucine; bow-tie pasta; linguine; penne; penne pasta; spaghetti
+17,1747,cajun_creole 46%; italian 17%; southern_us 16%,4,0.4596,0.814,0.8306,andouille sausage; arborio rice; smoked sausage; okra; long-grain rice; creole seasoning
+13,1670,southern_us 28%; mexican 18%; cajun_creole 8%,5,0.2826,0.7126,0.715,apple cider vinegar; cider vinegar; barbecue sauce; dry mustard; ketchup; onion powder
+19,1461,italian 87%; greek 5%; mexican 2%,1,0.872,0.9281,0.9185,lasagna noodles; pasta sauce; ricotta cheese; shredded mozzarella cheese; part-skim mozzarella cheese; marinara sauce
+12,1457,chinese 51%; korean 19%; japanese 9%,5,0.5093,0.8373,0.8325,chinese five-spice powder; shaoxing wine; flank steak; pork belly; rice wine; dark soy sauce
+18,1352,chinese 54%; thai 12%; japanese 10%,6,0.5414,0.7803,0.7907,chicken wings; boneless chicken skinless thigh; boneless skinless chicken breasts; dark soy sauce; corn starch; boneless chicken breast
+16,1074,southern_us 17%; mexican 13%; italian 12%,6,0.1741,0.6006,0.6266,ice; ice cubes; tequila; mint sprigs; strawberries; orange
+0,946,italian 32%; indian 11%; french 11%,5,0.3192,0.6036,0.6216,active dry yeast; bread flour; dry yeast; warm water; yeast; all purpose unbleached flour

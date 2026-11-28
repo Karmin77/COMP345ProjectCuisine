@@ -1,0 +1,32 @@
+{
+  "gemini_centred": 0.10436892918189643,
+  "gemini_standardised": 0.10146220683403268,
+  "tfidf_svd768": 0.05707041020604015,
+  "cluster_accuracy": {
+    "spearman_majority_share_vs_acc_tfidf": [
+      0.791,
+      0.0
+    ],
+    "spearman_majority_share_vs_acc_gemini": [
+      0.777,
+      0.0001
+    ],
+    "mixed_clusters(>=5 cuisines over 5%)": {
+      "clusters": 11,
+      "recipes": 20786,
+      "acc_tfidf": 0.7054,
+      "acc_gemini": 0.7183
+    },
+    "pure_clusters(<=2 cuisines over 5%)": {
+      "clusters": 6,
+      "recipes": 12335,
+      "acc_tfidf": 0.908,
+      "acc_gemini": 0.9058
+    }
+  },
+  "top10_axes": {
+    "variance_share": 0.2871,
+    "variance_weighted_cuisine_eta2": 0.2855,
+    "axes_with_cuisine_eta2_below_0.15": 5
+  }
+}

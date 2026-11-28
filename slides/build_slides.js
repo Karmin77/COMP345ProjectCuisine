@@ -211,6 +211,18 @@ function content(title, notes) {
   ], M, 6.05, W - 2 * M, 1.0, 16);
 }
 
+// 8b --------------------------------------------------------------- deeper analysis
+{
+  const s = content("Where Gemini helps, and what it encodes",
+    "Left: Gemini's lead is largest for recipes containing an ingredient the classifier never saw, and disappears once every ingredient has 20 or more training examples. Right: Gemini's own clusters; accuracy is high in cuisine-pure clusters and low in dish types like desserts, cakes, and drinks that span many cuisines.");
+  figure(s, "deeper_mechanism.png", M, 1.25, W - 2 * M, 4.25,
+    "Accuracy gap by rarity of the rarest ingredient, and per-cluster accuracy vs cuisine purity");
+  bullets(s, [
+    "Gemini wins where evidence is scarce: it maps a rare or unseen ingredient near similar ones (73% of test recipes have an unseen ingredient at 2% data, 7% at 100%)",
+    "Its largest axis is baking vs savoury, not cuisine; the hardest recipes are cakes, desserts, and drinks, whose ingredients say little about cuisine",
+  ], M, 5.7, W - 2 * M, 1.1, 16);
+}
+
 // 9 ---------------------------------------------------------------- failure analysis
 {
   const s = content("Failure analysis",
@@ -233,7 +245,7 @@ function content(title, notes) {
   bullets(s, [
     "A frozen LLM embedding need not beat TF-IDF: the preregistered hypothesis holds in both studies",
     "The large initial gap was caused by how the embedding was probed, not by what it contains",
-    "Once trained properly, the embedding matches TF-IDF with all the data and beats it with few labels",
+    "Once trained properly, the embedding matches TF-IDF with all the data and beats it with few labels, because it generalises to ingredients with little or no training evidence",
     "Its one real weakness: rare signature ingredients are blurred in the dense vector",
     "Fusing both representations is best (0.728 macro-F1)",
     "Lesson for probing API embeddings: standardise them, train the probe to convergence, and check that the chosen hyperparameters are not at the edge of the grid",
