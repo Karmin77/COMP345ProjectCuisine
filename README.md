@@ -58,7 +58,7 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | `artifacts/results/` | Preregistered study: `results.json`, summary tables, failure analysis. |
 | `artifacts/why/` | Post-hoc diagnostics: per-fold CSVs and `summary/` tables read by `results.py`. |
 | `report/` | Final report (`final_report.tex/.pdf`), midterm report, figures. |
-| `slides/` | Final presentation deck. |
+| `slides/` | Final presentation (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `node slides/build_slides.js` (needs `npm install pptxgenjs@3.12.0`). |
 | `demo/` | Demo notebooks (offline, read saved artifacts only). |
 | `tests/` | Pipeline and leakage tests (`pytest -q`). |
 | `V1/`, `V2/` | Proposal versions. |
