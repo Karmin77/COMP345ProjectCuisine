@@ -7,7 +7,7 @@ const pptxgen = require("pptxgenjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const FIG = path.join(ROOT, "report", "figures");
-const OUT = path.join(__dirname, "COMP345_final_presentation.pptx");
+const OUT = path.join(__dirname, "COMP345_final_presentation_plain.pptx");
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 in

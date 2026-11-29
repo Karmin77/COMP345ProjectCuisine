@@ -76,7 +76,7 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | `artifacts/replication/` | Fresh-split (seed 2027) replication: split manifest, per-fold CSVs, summary. |
 | `artifacts/other_embeddings/` | Geometry, probe results, and summaries for three open-source embedders (the embedding caches themselves are regenerated, not committed). |
 | `report/` | Final report (`final_report.tex/.pdf`), midterm report, figures. |
-| `slides/` | Final presentation (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `node slides/build_slides.js` (needs `npm install pptxgenjs@3.12.0`). |
+| `slides/` | Final presentation on the official course template (`COMP345_final_presentation.pptx` and a PDF copy); rebuild with `python slides/build_template_deck.py` (needs `python-pptx`). The training-loss figure on the Methods: Model Training slide comes from `python scripts/training_curves.py`. An earlier plain-layout version (`*_plain.*`, `build_slides.js`) is kept for reference. |
 | `demo/` | Demo notebooks (offline, read saved artifacts only). |
 | `tests/` | Pipeline and leakage tests (`pytest -q`). |
 | `V1/`, `V2/` | Proposal versions. |
