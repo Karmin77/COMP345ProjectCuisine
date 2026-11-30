@@ -49,7 +49,9 @@
 
 \title{\vspace{-1.1cm}\textbf{Frozen LLM Embeddings Need Not Beat TF--IDF\\for Cuisine Classification from Ingredient Lists}\\[0.2em]\large COMP 345 Final Report}
 \author{Ruoyu Gu (NetID rg186)}
-\date{2 December 2026\\[0.2em]\small Code: \repolink}
+\date{2 December 2026\\[0.2em]\small Code: \repolink\\
+  Model: \url{https://huggingface.co/Karmin77/comp345-cuisine-linear-probes}\\
+  Web app: \url{https://huggingface.co/spaces/Karmin77/whats-cooking-cuisine}}
 
 \begin{document}
 \maketitle
@@ -361,7 +363,7 @@ Greek $\to$ Italian & 199 & Italian $\to$ French & 273 & Greek $\to$ Italian & 1
 \textbf{Limitations.} (1) The diagnostics and the corrected study are post-hoc; their central claims were re-tested on one independent split (Section~8.4), but other analyses (A1, A2, per-class results) were not. (2) The full analysis uses one API embedding model; three open-source embedders reproduce the conditioning finding (Section~8.5), but we test one serialisation (sorted, newline-joined ingredients), one task type, and one dataset. (3) Outer-fold training pools overlap, so fold SDs are descriptive, and the bootstrap is conditional on the fitted models. (4) The converged feature-fusion probe uses a single L2 penalty shared by the sparse and dense blocks, which is a likely reason it does not improve over the preregistered early-stopped version; block-specific regularisation was not explored. (5) Cuisine labels are noisy and overlapping (Section~9), which caps attainable performance for every representation.
 
 \section*{Reproducibility, demo, and extra credit}
-The repository README lists every command and the compute required (all analysis runs on a CPU; the Gemini API is called only once to build the cache). \texttt{python results.py} prints all core tables of this report in about a second from committed CSV/JSON files. \texttt{python predict.py --random 3} runs live inference with exported models trained on fold 0 and evaluated on its untouched test recipes; it also prints the \tfidf{} tokens behind each decision. A Gradio web app (\texttt{app/app.py}) offers the same models interactively, and the model bundle (NumPy arrays only, 0.6 MB) and model card are prepared for the Hugging Face Hub (\texttt{scripts/upload\_to\_hf.py}). Eleven unit tests cover leakage safety, the probe, and the NumPy-only inference path.
+The repository README lists every command and the compute required (all analysis runs on a CPU; the Gemini API is called only once to build the cache). \texttt{python results.py} prints all core tables of this report in about a second from committed CSV/JSON files. \texttt{python predict.py --random 3} runs live inference with exported models trained on fold 0 and evaluated on its untouched test recipes; it also prints the \tfidf{} tokens behind each decision. For extra credit, the model bundle (NumPy arrays only, 0.6 MB) and its model card are on the Hugging Face Hub (\url{https://huggingface.co/Karmin77/comp345-cuisine-linear-probes}), and a web app is hosted as a Hugging Face Space (\url{https://huggingface.co/spaces/Karmin77/whats-cooking-cuisine}): it runs the \tfidf{} model in the browser on any typed ingredient list (a JavaScript port checked against the Python model on 1,500 test recipes, with identical top-1 predictions) and shows all three models on held-out recipes. A Gradio version (\texttt{app/app.py}) runs the same models locally. Eleven unit tests cover leakage safety, the probe, and the NumPy-only inference path.
 
 \section*{AI use disclosure}
 Grok helped draft the original proposal \LaTeX{} and search for datasets. OpenAI Codex helped implement and test the preregistered experiment and draft earlier reports. Claude (Anthropic, via Claude Code) helped design and implement the post-hoc diagnostics, \texttt{results.py}, the inference demo and web app, and revise this report from the verified outputs. The author is responsible for the design, code, and claims.

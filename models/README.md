@@ -69,8 +69,8 @@ print(model.top_k(probs["tfidf"][0], 3))
   recipes.
 * **Model:** `softmax(W z + b)` trained with cross-entropy + L2 by full-batch
   L-BFGS to convergence (PyTorch). The Gemini block is z-scored with training
-  statistics; this matters because raw Gemini vectors are highly anisotropic
-  (81% of their energy is a shared mean direction, per-dimension SD ~0.009), and
+  statistics; this matters because raw Gemini coordinates are tiny
+  (per-dimension SD ~0.009; 81% of the energy is a shared mean direction), and
   an under-trained probe on raw vectors scores only ~0.65 macro-F1.
 
 ## Intended use and limitations
@@ -90,3 +90,4 @@ hinge on one unusual ingredient are better served by TF-IDF or fusion.
 Ruoyu Gu. *Frozen LLM Embeddings Need Not Beat TF-IDF for Cuisine
 Classification from Ingredient Lists.* COMP 345 term project, Rice University, 2026.
 Code: https://github.com/Karmin77/COMP345ProjectCuisine
+Web demo: https://huggingface.co/spaces/Karmin77/whats-cooking-cuisine

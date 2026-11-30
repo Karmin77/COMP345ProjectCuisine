@@ -507,7 +507,9 @@ def build() -> None:
         B("Separate regularisation for the sparse and dense blocks of feature fusion", size=21),
         B("Other text formats and task types; test why the open embedders lag", size=21, gap=14),
         H("Code and demo"),
-        ("github.com/Karmin77/COMP345ProjectCuisine  (results.py, predict.py)", dict(size=20, font=MONO)),
+        ("github.com/Karmin77/COMP345ProjectCuisine", dict(size=17, font=MONO)),
+        ("Model: huggingface.co/Karmin77/comp345-cuisine-linear-probes", dict(size=17, font=MONO)),
+        ("Web app: huggingface.co/spaces/Karmin77/whats-cooking-cuisine", dict(size=17, font=MONO)),
     ], size=21, gap=6)
 
     for number, slide in enumerate(prs.slides):

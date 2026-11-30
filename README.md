@@ -66,7 +66,8 @@ See `report/final_report.pdf` for the full write-up and `results.py` for the num
 | --- | --- |
 | `results.py` | **Prints the core numerical results** from committed CSV/JSON files. |
 | `predict.py` | Live inference demo (TF-IDF offline; Gemini/fusion on held-out recipes or with an API key). |
-| `app/` | Gradio web app (also the Hugging Face Space). |
+| `app/` | Gradio web app (local). |
+| `web/` | Static web app hosted as the Hugging Face Space ([huggingface.co/spaces/Karmin77/whats-cooking-cuisine](https://huggingface.co/spaces/Karmin77/whats-cooking-cuisine)); rebuild its data with `python scripts/export_web_model.py`. |
 | `models/` | Exported model bundle (`cuisine_linear_probes.npz`, NumPy arrays only) and its model card. |
 | `src/comp345/` | Normalisation, group-aware splits, TF-IDF, PyTorch probes, embedding cache, metrics, experiment runner, diagnostics, inference. |
 | `scripts/` | Experiment, analysis, diagnostic, export, and figure scripts (listed below). |
@@ -158,12 +159,19 @@ Download `train.json` from <https://www.kaggle.com/c/whats-cooking> into
 
 ## Demo, web app, and Hugging Face
 
-* `python predict.py --recipe-id 2145` - predictions of all three exported
+* `python predict.py --recipe-id 12585` - predictions of all three exported
   models for a recipe from outer fold 0's test set (never used in training or
   selection), with the TF-IDF tokens that drove the decision.
-* `python app/app.py` - local Gradio app (`pip install -r app/requirements.txt`).
-* Hugging Face model card and Space: see `models/README.md`; upload with
-  `scripts/upload_to_hf.py` after `huggingface-cli login`.
+* **Hugging Face model** (weights + model card): https://huggingface.co/Karmin77/comp345-cuisine-linear-probes
+* **Web app** (Hugging Face Space): https://huggingface.co/spaces/Karmin77/whats-cooking-cuisine - the TF-IDF model runs
+  in the browser on any typed ingredient list (JavaScript port of
+  `src/comp345/inference.py`, identical top-1 predictions on 1,500 test
+  recipes); all three models are shown on nine held-out recipes. Hugging Face
+  now requires a paid plan for Gradio Spaces, so the hosted app is static.
+* `python app/app.py` - the same models as a local Gradio app
+  (`pip install -r app/requirements.txt`).
+* Re-upload with `hf auth login`, then
+  `python scripts/upload_to_hf.py --user <hf-username> --space`.
 
 ## Design notes
 

@@ -127,7 +127,8 @@ with gr.Blocks(title="What's Cooking? Cuisine classifier", theme=gr.themes.Soft(
         gr.Examples(EXAMPLES, inputs=box)
         go.click(predict_text, inputs=box, outputs=[out_tf, out_em, out_ff, why])
         box.submit(predict_text, inputs=box, outputs=[out_tf, out_em, out_ff, why])
-    with gr.Tab("Random held-out recipe (all models, offline)"):
+    # The held-out tab needs the Kaggle recipes, which are not redistributed with the Space.
+    with gr.Tab("Random held-out recipe (all models, offline)", visible=held_out is not None and bool(recipes)):
         roll = gr.Button("🎲 Draw a held-out recipe", variant="primary")
         head = gr.Markdown()
         with gr.Row():
@@ -136,8 +137,9 @@ with gr.Blocks(title="What's Cooking? Cuisine classifier", theme=gr.themes.Soft(
             h_ff = gr.Label(num_top_classes=3, label=NAMES["feature_fusion"])
         h_why = gr.Markdown()
         roll.click(lambda: predict_held_out(None), outputs=[head, h_tf, h_em, h_ff, h_why])
-    gr.Markdown("Code, report and results: COMP 345 term project (Ruoyu Gu). "
-                "Models: models/cuisine_linear_probes.npz (NumPy arrays, no pickles).")
+    gr.Markdown("Code, report and results: [github.com/Karmin77/COMP345ProjectCuisine]"
+                "(https://github.com/Karmin77/COMP345ProjectCuisine) - COMP 345 term project (Ruoyu Gu). "
+                "Models: cuisine_linear_probes.npz (NumPy arrays, no pickles).")
 
 if __name__ == "__main__":
     demo.launch(server_name=os.environ.get("HOST", "127.0.0.1"))

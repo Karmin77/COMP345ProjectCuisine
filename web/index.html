@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Cooking? Cuisine Classifier</title>
+<meta name="description" content="COMP 345 term project demo: predict one of 20 cuisines from an ingredient list with TF-IDF and frozen Gemini embeddings.">
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1d2433; --ink-2: #4a5468; --muted: #7b8496;
+    --line: #e3e1da; --accent: #2a78d6; --accent-soft: #e3eefb; --warm: #eb6834; --warm-soft: #fdebe3;
+    --good: #1f8a4c; --bad: #c0392b; --track: #eeece6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171d; --card: #1c2028; --ink: #e8eaef; --ink-2: #b4bac6; --muted: #858d9c;
+      --line: #2c323d; --accent: #5b9cf0; --accent-soft: #1f2c40; --warm: #f08a5d; --warm-soft: #3a261d;
+      --good: #4cc07e; --bad: #ef6f61; --track: #262b35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 56px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  .lede { color: var(--ink-2); max-width: 760px; margin: 0 0 20px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0 0 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.85rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 0 0 20px; }
+  .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
+  textarea { width: 100%; min-height: 76px; resize: vertical; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink-2); padding: 5px 12px; font-size: 0.88rem; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 8px 18px; font-size: 0.95rem; }
+  button:hover { border-color: var(--accent); }
+  .result { margin-top: 16px; display: none; }
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 120px 1fr 56px; gap: 10px; align-items: center; font-size: 0.92rem; }
+  .bar .track { height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 6px; background: var(--accent); }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .bar.top .name { font-weight: 650; }
+  .evidence { margin-top: 12px; color: var(--ink-2); font-size: 0.92rem; }
+  .chip { display: inline-block; background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 1px 9px; margin: 2px 3px 2px 0; font-size: 0.85rem; }
+  .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .ex-ing { margin: 8px 0 14px; }
+  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .model { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .model h3 { font-size: 0.95rem; margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .model .bar { grid-template-columns: 92px 1fr 46px; font-size: 0.85rem; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  .gem .fill { background: var(--warm); } .fus .fill { background: #8a5cc7; }
+  ul.find { margin: 6px 0 0; padding-left: 20px; color: var(--ink-2); }
+  ul.find li { margin: 4px 0; }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: 0.85rem; text-align: center; }
+  @media (max-width: 520px) { .bar { grid-template-columns: 92px 1fr 48px; } section { padding: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>What's Cooking? Predict a cuisine from its ingredients</h1>
+  <p class="lede">COMP 345 term project (Rice University, Fall 2026). Three linear softmax models predict one of 20 cuisines:
+    one on <b>TF-IDF</b>, one on a frozen <b>gemini-embedding-001</b> vector, and one on both (<b>feature fusion</b>).
+    The main finding: trained properly, the embedding ties TF-IDF with all the data and wins with few labels.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <section aria-labelledby="try-h">
+    <h2 id="try-h">Try it: TF-IDF model, running in your browser</h2>
+    <p class="sub">Type a comma-separated ingredient list. The Gemini models need a live API call for new text, so here they appear only in the held-out examples below.</p>
+    <label for="ing" class="sub" style="display:block;margin:0 0 6px">Ingredients</label>
+    <textarea id="ing">fish sauce, lime juice, rice vinegar, sugar, garlic cloves, hot chili</textarea>
+    <div class="row">
+      <button class="primary" id="go">Predict cuisine</button>
+      <span class="sub" style="margin:0">or try:</span>
+      <span id="presets" class="row" style="margin:0"></span>
+    </div>
+    <div class="result" id="result">
+      <div class="bars" id="bars"></div>
+      <div class="evidence" id="evidence"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ex-h">
+    <h2 id="ex-h">Held-out recipes: all three models</h2>
+    <p class="sub">Precomputed predictions on test recipes the models never saw (outer fold 0). Each tab shows a different kind of case.</p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="examples"></div>
+  </section>
+
+  <section aria-labelledby="f-h">
+    <h2 id="f-h">What the project found</h2>
+    <ul class="find">
+      <li>With the preregistered training protocol (Adam, 60 epochs), TF-IDF beat Gemini: 0.705 vs 0.646 macro-F1.</li>
+      <li>The cause was an under-fit classifier, not the embedding: Gemini's coordinates vary by only about 0.01, so the probe needs large weights that the fixed budget never reached.</li>
+      <li>Standardised and trained to convergence, Gemini scores 0.711 (a tie with TF-IDF's 0.705) and leads with 2% of the data (0.496 vs 0.421). Fusing both is best (0.728).</li>
+      <li>Gemini helps most on recipes with ingredients unseen in training, where TF-IDF has no information.</li>
+    </ul>
+    <p class="note">Code, report and all results: <a href="https://github.com/Karmin77/COMP345ProjectCuisine">github.com/Karmin77/COMP345ProjectCuisine</a> ·
+      Model weights and model card: <a href="https://huggingface.co/Karmin77/comp345-cuisine-linear-probes">huggingface.co/Karmin77/comp345-cuisine-linear-probes</a></p>
+  </section>
+
+  <footer>Ruoyu Gu · COMP 345 · Data: Kaggle What's Cooking (not redistributed here)</footer>
+</main>
+
+<script>
+const PRESETS = [
+  ["Thai", "fish sauce, lime juice, rice vinegar, sugar, garlic cloves, hot chili"],
+  ["Indian", "garam masala, ground turmeric, ginger, onions, tomatoes, cilantro, basmati rice"],
+  ["Mexican", "tortillas, black beans, salsa, cheddar cheese, sour cream, avocado, cumin"],
+  ["Korean", "soy sauce, sesame oil, gochujang, kimchi, scallions, rice"],
+  ["Irish", "potatoes, cabbage, butter, milk, scallions, salt"],
+];
+const NAMES = { tfidf: "TF-IDF", embedding: "Gemini embedding", feature_fusion: "Feature fusion" };
+const pretty = c => c.split("_").map(w => w === "us" ? "US" : w[0].toUpperCase() + w.slice(1)).join(" ");
+const pct = p => (100 * p).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+let M = null, VOCAB = null;
+
+// Same features as src/comp345/inference.py: term counts x smoothed IDF, L2-normalised.
+// Python's token pattern (?u)\b\w\w+\b == runs of 2+ letters/digits/underscores.
+const TOKEN = /[\p{L}\p{N}_]{2,}/gu;
+function tfidf(items) {
+  const x = new Map();
+  for (const raw of items) {
+    const ing = raw.trim().toLowerCase().replace(/\s+/g, " ");
+    for (const t of ing.match(TOKEN) || []) {
+      const k = VOCAB.get(t);
+      if (k !== undefined) x.set(k, (x.get(k) || 0) + 1);
+    }
+  }
+  let norm = 0;
+  for (const [k, v] of x) { const w = v * M.idf[k]; x.set(k, w); norm += w * w; }
+  norm = Math.max(Math.sqrt(norm), 1e-12);
+  for (const [k, v] of x) x.set(k, v / norm);
+  return x;
+}
+function predict(items) {
+  const x = tfidf(items);
+  const z = M.b.slice();
+  for (const [k, v] of x) for (let c = 0; c < z.length; c++) z[c] += v * M.W[k][c];
+  const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), s = e.reduce((a, b) => a + b, 0);
+  return { p: e.map(v => v / s), x };
+}
+function evidence(x, c, k = 5) {
+  return [...x].map(([j, v]) => [M.vocab[j], v * M.W[j][c]]).filter(d => d[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, k);
+}
+function barsHTML(p, n, cls = "") {
+  return [...p.keys()].sort((a, b) => p[b] - p[a]).slice(0, n).map((c, i) =>
+    `<div class="bar ${i === 0 ? "top" : ""} ${cls}"><span class="name">${pretty(M.labels[c])}</span>` +
+    `<span class="track"><span class="fill" style="display:block;width:${(100 * p[c]).toFixed(1)}%"></span></span>` +
+    `<span class="val">${pct(p[c])}</span></div>`).join("");
+}
+function run() {
+  const items = document.getElementById("ing").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  const box = document.getElementById("result");
+  box.style.display = "block";
+  if (!items.length) { document.getElementById("bars").innerHTML = ""; document.getElementById("evidence").textContent = "Enter at least one ingredient."; return; }
+  const { p, x } = predict(items);
+  document.getElementById("bars").innerHTML = barsHTML(p, 5);
+  const top = p.indexOf(Math.max(...p));
+  const ev = evidence(x, top);
+  document.getElementById("evidence").innerHTML = ev.length
+    ? `Words pushing toward <b>${pretty(M.labels[top])}</b>: ` + ev.map(([t, v]) => `<span class="chip">${esc(t)} +${v.toFixed(2)}</span>`).join("")
+    : "None of these words appear in the training vocabulary, so the model falls back to the class priors.";
+}
+function renderExamples(EX) {
+  const groups = [...new Set(EX.map(e => e.group))];
+  const tabs = document.getElementById("tabs"), out = document.getElementById("examples");
+  const show = g => {
+    [...tabs.children].forEach(b => b.setAttribute("aria-selected", b.dataset.g === g));
+    out.innerHTML = EX.filter(e => e.group === g).map(e => {
+      const t = M.labels.indexOf(e.truth);
+      const cards = Object.keys(NAMES).map(m => {
+        const p = e.probs[m], c = p.indexOf(Math.max(...p)), right = c === t;
+        const cls = m === "embedding" ? "gem" : m === "feature_fusion" ? "fus" : "";
+        return `<div class="model"><h3><span>${NAMES[m]}</span><span class="${right ? "ok" : "no"}">${right ? "✓ right" : "✗ wrong"}</span></h3>${barsHTML(p, 3, cls)}</div>`;
+      }).join("");
+      const ev = e.evidence.length ? `<div class="note">TF-IDF's top words: ${e.evidence.map(([w, v]) => `<span class="chip">${esc(w)} +${v.toFixed(2)}</span>`).join("")}</div>` : "";
+      return `<div style="margin-bottom:22px"><div class="ex-head"><b>Recipe ${e.id}</b><span>True cuisine: <b>${pretty(e.truth)}</b></span></div>` +
+        `<div class="ex-ing">${e.ingredients.map(i => `<span class="chip">${esc(i)}</span>`).join("")}</div><div class="models">${cards}</div>${ev}</div>`;
+    }).join("");
+  };
+  groups.forEach(g => { const b = document.createElement("button"); b.textContent = g; b.dataset.g = g; b.setAttribute("role", "tab"); b.onclick = () => show(g); tabs.appendChild(b); });
+  show(groups[0]);
+}
+async function init() {
+  [M, EX] = await Promise.all([fetch("model.json").then(r => r.json()), fetch("examples.json").then(r => r.json())]);
+  VOCAB = new Map(M.vocab.map((t, i) => [t, i]));
+  const s = M.scores;
+  document.getElementById("stats").innerHTML = [
+    [s.tfidf.macro_f1, "TF-IDF macro-F1 (held-out)"],
+    [s.embedding.macro_f1, "Gemini embedding macro-F1"],
+    [s.feature_fusion.macro_f1, "Feature fusion macro-F1"],
+    ["20", "cuisines · 39,774 recipes"],
+  ].map(([v, l]) => `<div class="stat"><b>${typeof v === "number" ? v.toFixed(3) : v}</b><span>${l}</span></div>`).join("");
+  const pre = document.getElementById("presets");
+  PRESETS.forEach(([n, t]) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => { document.getElementById("ing").value = t; run(); }; pre.appendChild(b); });
+  document.getElementById("go").onclick = run;
+  document.getElementById("ing").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+  renderExamples(EX);
+  run();
+}
+let EX;
+if (typeof window !== "undefined") init().catch(err => { document.getElementById("stats").textContent = "Could not load the model: " + err; });
+if (typeof module !== "undefined") module.exports = { setModel: m => { M = m; VOCAB = new Map(m.vocab.map((t, i) => [t, i])); }, predict };
+</script>
+</body>
+</html>
