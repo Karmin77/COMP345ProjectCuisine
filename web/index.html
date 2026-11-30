@@ -53,6 +53,10 @@
   .understood .chip { background: var(--bg); border: 1px solid var(--line); }
   .understood .chip.none { border-style: dashed; }
   .tok-unk { color: var(--muted); text-decoration: line-through; }
+  .suggest { font-size: 0.92rem; color: var(--ink-2); margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .suggest button { border-color: var(--accent); color: var(--ink); }
+  .suggest button s { color: var(--muted); }
+  .suggest button.all { background: var(--accent); color: #fff; }
   .msg { border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.92rem; border: 1px solid var(--line); }
   .msg b { color: var(--ink); }
   .msg.err { background: var(--warm-soft); border-color: var(--warm); }
@@ -100,6 +104,7 @@
     </div>
     <div class="result" id="result" aria-live="polite">
       <div class="understood" id="understood"></div>
+      <div id="suggest"></div>
       <div id="msg"></div>
       <div class="bars" id="bars"></div>
       <div class="evidence" id="evidence"></div>
@@ -192,6 +197,85 @@ function understoodHTML(info) {
     return `<span class="chip ${known ? "" : "none"}" title="${known ? "recognised" : "not in the training vocabulary: ignored"}">${body}</span>`;
   }).join("");
 }
+// ---- Typo and plural suggestions -------------------------------------------------
+// Unknown words are never changed silently (the model input stays identical to the
+// Python model); instead the closest vocabulary word is offered as a one-click fix.
+function editDistance(a, b, max) {
+  // Optimal string alignment distance (Levenshtein + adjacent swaps), with early exit.
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur.push(v);
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+const SUGGEST_CACHE = new Map();
+function suggest(tok) {
+  if (SUGGEST_CACHE.has(tok)) return SUGGEST_CACHE.get(tok);
+  let best = null;
+  if (tok.length >= 4 && !/\d/.test(tok)) {
+    const max = tok.length <= 5 ? 1 : 2;   // short words: one edit; longer words: two
+    let bestD = max + 1, bestIdf = Infinity;
+    M.vocab.forEach((w, i) => {
+      if (w.length < 3) return;
+      const d = editDistance(tok, w, max);
+      // Prefer fewer edits, then the more common word (lower IDF).
+      if (d < bestD || (d === bestD && d <= max && M.idf[i] < bestIdf)) { best = w; bestD = d; bestIdf = M.idf[i]; }
+    });
+    if (bestD > max) best = null;
+  }
+  SUGGEST_CACHE.set(tok, best);
+  return best;
+}
+function applyFixes(pairs) {
+  const box = document.getElementById("ing");
+  let text = box.value;
+  for (const [from, to] of pairs) {
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}_])${from}(?=[^\\p{L}\\p{N}_]|$)`, "giu");
+    text = text.replace(re, (_, pre) => pre + to);
+  }
+  box.value = text;
+  run();
+}
+function renderSuggestions(info) {
+  const pairs = [], seen = new Set();
+  for (const d of info) for (const t of d.toks) {
+    if (t.known || seen.has(t.t)) continue;
+    seen.add(t.t);
+    const s = suggest(t.t);
+    if (s) pairs.push([t.t, s]);
+  }
+  const box = document.getElementById("suggest");
+  box.innerHTML = "";
+  if (!pairs.length) return 0;
+  box.className = "suggest";
+  box.append("Did you mean: ");
+  for (const [from, to] of pairs) {
+    const b = document.createElement("button");
+    b.innerHTML = `<s>${esc(from)}</s> → <b>${esc(to)}</b>`;
+    b.title = `Replace "${from}" with "${to}"`;
+    b.onclick = () => applyFixes([[from, to]]);
+    box.append(b);
+  }
+  if (pairs.length > 1) {
+    const all = document.createElement("button");
+    all.className = "all"; all.textContent = "Fix all";
+    all.onclick = () => applyFixes(pairs);
+    box.append(all);
+  }
+  return pairs.length;
+}
+
 function calibrationFor(conf) {
   return (M.calibration || []).find(b => conf >= b.lo && conf < b.hi + 1e-9);
 }
@@ -201,6 +285,7 @@ function run() {
   const items = text.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_ITEMS);
   el("result").style.display = "block";
   el("bars").innerHTML = ""; el("evidence").innerHTML = ""; el("understood").innerHTML = ""; el("msg").innerHTML = "";
+  el("suggest").innerHTML = ""; el("suggest").className = "";
   // Easter egg: "gugugaga" (any case, spaces or punctuation ignored) gets its own reply instead of a prediction.
   if (text.toLowerCase().replace(/[^a-z]/g, "") === "gugugaga") {
     el("msg").innerHTML = `<div class="egg" role="status">gugugaga！</div>`;
@@ -210,6 +295,7 @@ function run() {
 
   const info = analyse(items);
   el("understood").innerHTML = understoodHTML(info);
+  const nSuggest = renderSuggestions(info);
   const nKnownItems = info.filter(d => d.toks.some(t => t.known)).length;
   if (nKnownItems === 0) {
     // With no known word the TF-IDF vector is all zeros and the model would just return its
@@ -217,7 +303,7 @@ function run() {
     el("msg").innerHTML = `<div class="msg err"><b>No recognisable ingredients.</b> The model only knows the
       ${M.vocab.length.toLocaleString()} English words that appear in its training recipes (for example <i>soy sauce</i>,
       <i>cumin</i>, <i>feta cheese</i>). Without any of them it has no evidence, so it does not guess.
-      Check the spelling, or use the ingredient name rather than a dish name (<i>tortillas</i>, not <i>tacos</i>).</div>`;
+      ${nSuggest ? "Click a suggested spelling above to fix it." : "Check the spelling, and list the ingredients in English."}</div>`;
     return;
   }
 
@@ -282,7 +368,7 @@ async function init() {
 }
 let EX;
 if (typeof window !== "undefined") init().catch(err => { document.getElementById("stats").textContent = "Could not load the model: " + err; });
-if (typeof module !== "undefined") module.exports = { setModel: m => { M = m; VOCAB = new Map(m.vocab.map((t, i) => [t, i])); }, predict };
+if (typeof module !== "undefined") module.exports = { setModel: m => { M = m; VOCAB = new Map(m.vocab.map((t, i) => [t, i])); }, predict, suggest };
 </script>
 </body>
 </html>
