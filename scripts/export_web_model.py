@@ -93,6 +93,21 @@ def main() -> None:
                 "evidence": [[t, round(v, 3)] for t, v in model.explain_tfidf(texts[j], top, 4)],
             })
     (WEB / "examples.json").write_text(json.dumps(examples, indent=1), encoding="utf-8")
+
+    # How often the TF-IDF model is right at each confidence level (fold-0 test set),
+    # so the page can say what a given top probability means in practice.
+    p_tf = probs["tfidf"]
+    conf_tf, ok_tf = p_tf.max(1), p_tf.argmax(1) == truth
+    edges = [0.0, 0.3, 0.5, 0.7, 0.9, 1.0001]
+    calibration = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        s = (conf_tf >= lo) & (conf_tf < hi)
+        calibration.append({"lo": lo, "hi": min(hi, 1.0), "share": round(float(s.mean()), 4),
+                            "accuracy": round(float(ok_tf[s].mean()), 4)})
+    data = json.loads((WEB / "model.json").read_text(encoding="utf-8"))
+    data["calibration"] = calibration
+    data["n_test"] = int(len(ids))
+    (WEB / "model.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {WEB / 'model.json'} ({(WEB / 'model.json').stat().st_size / 1e3:.0f} kB) and {len(examples)} examples")
 
     if args.parity:

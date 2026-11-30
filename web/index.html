@@ -49,6 +49,15 @@
   .evidence { margin-top: 12px; color: var(--ink-2); font-size: 0.92rem; }
   .chip { display: inline-block; background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 1px 9px; margin: 2px 3px 2px 0; font-size: 0.85rem; }
   .note { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+  .understood { font-size: 0.9rem; color: var(--ink-2); margin: 0 0 12px; }
+  .understood .chip { background: var(--bg); border: 1px solid var(--line); }
+  .understood .chip.none { border-style: dashed; }
+  .tok-unk { color: var(--muted); text-decoration: line-through; }
+  .msg { border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.92rem; border: 1px solid var(--line); }
+  .msg b { color: var(--ink); }
+  .msg.err { background: var(--warm-soft); border-color: var(--warm); }
+  .msg.warn { background: var(--warm-soft); }
+  .msg.ok { background: var(--accent-soft); }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .tabs button[aria-selected="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
   .ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: baseline; }
@@ -85,7 +94,9 @@
       <span class="sub" style="margin:0">or try:</span>
       <span id="presets" class="row" style="margin:0"></span>
     </div>
-    <div class="result" id="result">
+    <div class="result" id="result" aria-live="polite">
+      <div class="understood" id="understood"></div>
+      <div id="msg"></div>
       <div class="bars" id="bars"></div>
       <div class="evidence" id="evidence"></div>
     </div>
@@ -161,18 +172,67 @@ function barsHTML(p, n, cls = "") {
     `<span class="track"><span class="fill" style="display:block;width:${(100 * p[c]).toFixed(1)}%"></span></span>` +
     `<span class="val">${pct(p[c])}</span></div>`).join("");
 }
+const MAX_ITEMS = 60, MAX_CHARS = 2000;
+// Which words of each typed ingredient the model knows (same tokenisation as tfidf()).
+function analyse(items) {
+  return items.map(raw => {
+    const ing = raw.trim().toLowerCase().replace(/\s+/g, " ");
+    const toks = ing.match(TOKEN) || [];
+    return { raw: raw.trim(), toks: toks.map(t => ({ t, known: VOCAB.has(t) })) };
+  });
+}
+function understoodHTML(info) {
+  return "What the model read: " + info.map(({ raw, toks }) => {
+    const known = toks.some(d => d.known);
+    const body = toks.length ? toks.map(d => d.known ? esc(d.t) : `<span class="tok-unk">${esc(d.t)}</span>`).join(" ") : `<span class="tok-unk">${esc(raw)}</span>`;
+    return `<span class="chip ${known ? "" : "none"}" title="${known ? "recognised" : "not in the training vocabulary: ignored"}">${body}</span>`;
+  }).join("");
+}
+function calibrationFor(conf) {
+  return (M.calibration || []).find(b => conf >= b.lo && conf < b.hi + 1e-9);
+}
 function run() {
-  const items = document.getElementById("ing").value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-  const box = document.getElementById("result");
-  box.style.display = "block";
-  if (!items.length) { document.getElementById("bars").innerHTML = ""; document.getElementById("evidence").textContent = "Enter at least one ingredient."; return; }
+  const el = id => document.getElementById(id);
+  const text = el("ing").value.slice(0, MAX_CHARS);
+  const items = text.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_ITEMS);
+  el("result").style.display = "block";
+  el("bars").innerHTML = ""; el("evidence").innerHTML = ""; el("understood").innerHTML = ""; el("msg").innerHTML = "";
+  if (!items.length) { el("msg").innerHTML = `<div class="msg err">Enter at least one ingredient, separated by commas.</div>`; return; }
+
+  const info = analyse(items);
+  el("understood").innerHTML = understoodHTML(info);
+  const nKnownItems = info.filter(d => d.toks.some(t => t.known)).length;
+  if (nKnownItems === 0) {
+    // With no known word the TF-IDF vector is all zeros and the model would just return its
+    // class priors (Italian, the largest class), so refuse to guess instead.
+    el("msg").innerHTML = `<div class="msg err"><b>No recognisable ingredients.</b> The model only knows the
+      ${M.vocab.length.toLocaleString()} English words that appear in its training recipes (for example <i>soy sauce</i>,
+      <i>cumin</i>, <i>feta cheese</i>). Without any of them it has no evidence, so it does not guess.
+      Check the spelling, or use the ingredient name rather than a dish name (<i>tortillas</i>, not <i>tacos</i>).</div>`;
+    return;
+  }
+
   const { p, x } = predict(items);
-  document.getElementById("bars").innerHTML = barsHTML(p, 5);
-  const top = p.indexOf(Math.max(...p));
+  const top = p.indexOf(Math.max(...p)), conf = p[top], cal = calibrationFor(conf);
+  const skipped = items.length - nKnownItems;
+  const calText = cal ? `On ${M.n_test.toLocaleString()} held-out test recipes, predictions this confident
+    (${Math.round(100 * cal.lo)}–${Math.round(100 * cal.hi)}%) were right <b>${Math.round(100 * cal.accuracy)}%</b> of the time.` : "";
+  const skipText = skipped ? ` ${skipped} ingredient${skipped > 1 ? "s were" : " was"} not recognised and ignored (crossed out above).` : "";
+  const allToks = info.flatMap(d => d.toks), knownShare = allToks.filter(t => t.known).length / Math.max(allToks.length, 1);
+  if (conf < 0.5) {
+    const why = knownShare <= 0.5
+      ? "Most of these words are not ingredients the model knows, so it has very little to go on."
+      : "These ingredients are common in many cuisines, so they give the model few clues.";
+    el("msg").innerHTML = `<div class="msg warn"><b>Low confidence: this is a rough guess.</b> ${why} ${calText}
+      Add something more distinctive, such as a spice, sauce, cheese or herb.${skipText}</div>`;
+  } else {
+    el("msg").innerHTML = `<div class="msg ${conf >= 0.7 ? "ok" : "warn"}"><b>${conf >= 0.7 ? "Confident" : "Moderately confident"}.</b> ${calText}${skipText}</div>`;
+  }
+  el("bars").innerHTML = barsHTML(p, 5);
   const ev = evidence(x, top);
-  document.getElementById("evidence").innerHTML = ev.length
+  el("evidence").innerHTML = ev.length
     ? `Words pushing toward <b>${pretty(M.labels[top])}</b>: ` + ev.map(([t, v]) => `<span class="chip">${esc(t)} +${v.toFixed(2)}</span>`).join("")
-    : "None of these words appear in the training vocabulary, so the model falls back to the class priors.";
+    : `No single word points to ${pretty(M.labels[top])}; the guess comes mostly from how common each cuisine is.`;
 }
 function renderExamples(EX) {
   const groups = [...new Set(EX.map(e => e.group))];
