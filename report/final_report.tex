@@ -321,37 +321,37 @@ Two further post-hoc analyses (\texttt{scripts/deeper\_analysis.py}) use the cor
 \label{fig:deeper}
 \end{figure}
 
-\section{Failure analysis}
-\textbf{Where all methods fail.} Pooling the three disjoint outer test folds (every recipe is tested once), 6,053 recipes (15\%) are misclassified by all four preregistered methods. The dominant confusions are between neighbouring cuisines that share ingredients and techniques (Table~\ref{tab:confusions}); for these, the label often depends on context the ingredient list does not contain. Example (id 8, \emph{French}; all methods predict Italian): \emph{whole milk, sea salt, vanilla sugar, lemon, hazelnuts, baking powder, flour, eggs, extra-virgin olive oil} --- a hazelnut cake with nothing marking it as French. Fourteen ingredient-list groups (30 recipes) even carry conflicting labels, so perfect accuracy is unattainable.
+\textbf{A3: seeing the two spaces.} Figure~\ref{fig:umap} projects a stratified sample of 12,000 recipes into two dimensions with UMAP \cite{umap} (cosine metric, after reducing each representation to 100 dimensions; \texttt{scripts/visualize\_overlap.py}). Both maps show the same coarse structure: Mexican, Indian, and an East Asian region (Chinese, Thai) form compact islands, while Italian, French, Greek, and Southern US recipes share one large mixed region --- the same cuisines that dominate the confusions in Section~9. The Gemini map separates the islands more cleanly and keeps the Mediterranean cuisines next to each other. In the full (unprojected) spaces, 60\% of a recipe's 15 nearest neighbours share its cuisine for standardised Gemini versus 56\% for \tfidf{} (chance: 10\%), in line with the between-cuisine variance and NMI above. UMAP does not preserve distances between clusters, so the maps are illustrative; the quantitative claims rest on the numbers in the text.
 
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Largest off-diagonal confusions at 100\% training (counts over all 39,774 test predictions).}
-\label{tab:confusions}
-\small
-\begin{tabular}{@{}lr@{\qquad}lr@{\qquad}lr@{}}
-\toprule
-\multicolumn{2}{c}{\tfidf{}} & \multicolumn{2}{c}{Gemini (prereg.)} & \multicolumn{2}{c}{Feature fusion} \\
-\midrule
-French $\to$ Italian & 523 & French $\to$ Italian & 657 & French $\to$ Italian & 491 \\
-Italian $\to$ French & 339 & Greek $\to$ Italian & 287 & Italian $\to$ French & 302 \\
-Cajun $\to$ Southern US & 260 & Spanish $\to$ Italian & 279 & Cajun $\to$ Southern US & 258 \\
-Southern US $\to$ Italian & 205 & Cajun $\to$ Southern US & 276 & Vietnamese $\to$ Thai & 182 \\
-Greek $\to$ Italian & 199 & Italian $\to$ French & 273 & Greek $\to$ Italian & 181 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=0.92\linewidth]{umap_cuisines.pdf}
+\caption{UMAP maps of 12,000 recipes (stratified by cuisine). Eight cuisines are coloured and labelled at their median position; the other twelve are grey.}
+\label{fig:umap}
+\end{figure}
 
-\begin{wrapfigure}[14]{r}{0.34\linewidth}
-\vspace{-1.2em}
+\section{Failure analysis}
+\textbf{Where all methods fail.} Pooling the three disjoint outer test folds (every recipe is tested once), 6,053 recipes (15\%) are misclassified by all four preregistered methods. The dominant confusions are between neighbouring cuisines that share ingredients and techniques; for these, the label often depends on context the ingredient list does not contain. Figure~\ref{fig:overlap} maps this overlap for the best corrected method (probability fusion, 80\% accuracy). Ordered by clustering, the errors form regional blocks: East and Southeast Asian (Vietnamese $\to$ Thai 22\%; Filipino, Japanese, Korean $\to$ Chinese 10\% each), Latin American (Brazilian $\to$ Mexican 13\%), British Isles and US (British, Irish, Cajun $\to$ Southern US 13--15\%; British, Irish $\to$ French 11--14\%), and Mediterranean (French, Spanish, Greek $\to$ Italian 19\%, 16\%, 14\%). Errors flow from small cuisines into a large neighbour and rarely the other way: Italian, Mexican, Chinese, Indian, and Southern US recipes are almost never relabelled. Example (id 8, \emph{French}; all methods predict Italian): \emph{whole milk, sea salt, vanilla sugar, lemon, hazelnuts, baking powder, flour, eggs, extra-virgin olive oil} --- a hazelnut cake with nothing marking it as French. Fourteen ingredient-list groups (30 recipes) even carry conflicting labels, so perfect accuracy is unattainable.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.585\linewidth}
+\centering
+\includegraphics[width=\linewidth]{cuisine_overlap.pdf}
+\caption{Cuisine overlap: share of each true cuisine's recipes predicted as each other cuisine (probability fusion, corrected study, 100\% training, all 39,774 test predictions; diagonal blanked, cells $\ge$5\% labelled). Rows and columns are ordered by hierarchical clustering of the confusions.}
+\label{fig:overlap}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.37\linewidth}
 \centering
 \includegraphics[width=\linewidth]{per_class_gap.pdf}
 \caption{Per-class F1 gap (Gemini $-$ \tfidf{}) at 100\%, classes by size (test support). Grey: preregistered; orange: converged, standardised.}
 \label{fig:perclass}
-\vspace{-1.0em}
-\end{wrapfigure}
+\end{minipage}
+\end{figure}
 
-\textbf{How the embedding fails.} Figure~\ref{fig:perclass} shows the per-class picture before and after conditioning. The under-fit embedding probe was pulled toward large classes: French, Greek, and Spanish recipes flow into Italian far more often than under \tfidf{}. This is the expected behaviour of a probe whose logits barely move from the class-prior bias (Section~8.2). After conditioning, the remaining per-class losses are small and occur mostly on cuisines defined by distinctive condiments (Vietnamese, Brazilian, Korean, Thai). A typical residual error is a recipe dominated by generic ingredients plus one telling cue. Example (id 22884, \emph{British}; embedding predicts Indian): \emph{white vinegar, pearl onions, cucumber, ground ginger, flour, ground turmeric, cauliflower, sugar, mustard powder} --- a piccalilli whose turmeric and ginger dominate the dense vector, while \tfidf{} keys on the vinegar/mustard/pearl-onion combination.
+
+
+\textbf{How the embedding fails.} Figure~\ref{fig:perclass} shows the per-class picture before and after conditioning. The under-fit embedding probe was pulled toward large classes: French, Greek, and Spanish recipes flow into Italian far more often than under \tfidf{} (French $\to$ Italian: 657 vs.\ 523 recipes; Greek $\to$ Italian: 287 vs.\ 199). This is the expected behaviour of a probe whose logits barely move from the class-prior bias (Section~8.2). After conditioning, the remaining per-class losses are small and occur mostly on cuisines defined by distinctive condiments (Vietnamese, Brazilian, Korean, Thai). A typical residual error is a recipe dominated by generic ingredients plus one telling cue. Example (id 22884, \emph{British}; embedding predicts Indian): \emph{white vinegar, pearl onions, cucumber, ground ginger, flour, ground turmeric, cauliflower, sugar, mustard powder} --- a piccalilli whose turmeric and ginger dominate the dense vector, while \tfidf{} keys on the vinegar/mustard/pearl-onion combination.
 
 \textbf{How the embedding helps.} The two representations are complementary. In the preregistered run the embedding alone is correct on 2,025 recipes that \tfidf{} misses (\tfidf{} alone: 2,779), and feature fusion rescues 519 recipes that both standalone probes get wrong, while breaking only 30 that both got right. Example (id 2145, \emph{Vietnamese}; \tfidf{} predicts Thai): \emph{rice vinegar, lime juice, asian fish sauce, hot chili, sugar, garlic cloves} --- every token is common in the larger Thai class, but the embedding of the whole list sits closer to Vietnamese dipping sauces.
 
@@ -385,6 +385,7 @@ Grok helped draft the original proposal \LaTeX{} and search for datasets. OpenAI
 \bibitem{stacking} D. H. Wolpert, ``Stacked Generalization,'' \emph{Neural Networks}, 5(2), 241--259, 1992.
 \bibitem{whatscooking} Kaggle, ``What's Cooking?'' \url{https://www.kaggle.com/c/whats-cooking}.
 \bibitem{gemini} Google, ``Gemini API: Embeddings,'' \url{https://ai.google.dev/gemini-api/docs/embeddings}.
+\bibitem{umap} L. McInnes, J. Healy, and J. Melville, ``UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction,'' arXiv:1802.03426, 2018.
 \bibitem{pytorch} A. Paszke et al., ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' \emph{NeurIPS}, 2019.
 \end{thebibliography}
 

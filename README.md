@@ -52,6 +52,11 @@ python predict.py --ingredients "fish sauce, lime juice, rice vinegar, sugar, ga
    principal axis is baking vs savoury rather than cuisine, and the hardest
    recipes for every method are cuisine-mixed dish types (cakes, desserts,
    drinks, breads; accuracy 0.60-0.66 vs 0.91 in cuisine-pure clusters).
+   `scripts/visualize_overlap.py` draws UMAP maps of both representations and
+   a cuisine-overlap (confusion) heatmap: errors form regional blocks
+   (Vietnamese -> Thai 22%, French -> Italian 19%, British/Irish/Cajun ->
+   Southern US 13-15%), and 60% of a recipe's 15 nearest Gemini neighbours
+   share its cuisine vs 56% for TF-IDF.
 5. **Does it generalise?** (`scripts/other_embeddings.py`) Three open-source
    embedders (all-MiniLM-L6-v2, bge-base-en-v1.5, e5-base-v2) are also
    anisotropic and are also under-fit by the preregistered protocol, so the
@@ -146,6 +151,7 @@ Download `train.json` from <https://www.kaggle.com/c/whats-cooking> into
    python scripts/deeper_analysis.py oov                    # A1 unseen/rare-ingredient mechanism
    python scripts/deeper_analysis.py axes                   # A2 principal axes and clusters
    python scripts/deeper_analysis.py figures                # A1/A2 report figure
+   python scripts/visualize_overlap.py                      # UMAP maps + cuisine-overlap heatmap (pip install umap-learn)
    # open-source embedders: embed on a GPU venv with sentence-transformers==3.3.1, then analyse
    .gpuenv/Scripts/python scripts/other_embeddings.py embed --model bge   # also minilm, e5
    python scripts/other_embeddings.py geometry --model bge

@@ -1,0 +1,85 @@
+{
+  "overlap_method": "probability_fusion",
+  "accuracy": 0.8008749434303817,
+  "top_pairs_pct": [
+    [
+      "vietnamese",
+      "thai",
+      22.2
+    ],
+    [
+      "french",
+      "italian",
+      18.8
+    ],
+    [
+      "spanish",
+      "italian",
+      16.3
+    ],
+    [
+      "british",
+      "southern_us",
+      15.2
+    ],
+    [
+      "cajun_creole",
+      "southern_us",
+      14.7
+    ],
+    [
+      "british",
+      "french",
+      14.2
+    ],
+    [
+      "greek",
+      "italian",
+      13.9
+    ],
+    [
+      "irish",
+      "southern_us",
+      13.3
+    ],
+    [
+      "brazilian",
+      "mexican",
+      13.3
+    ],
+    [
+      "irish",
+      "french",
+      11.2
+    ]
+  ],
+  "order": [
+    "thai",
+    "vietnamese",
+    "filipino",
+    "japanese",
+    "chinese",
+    "korean",
+    "brazilian",
+    "mexican",
+    "british",
+    "irish",
+    "cajun_creole",
+    "southern_us",
+    "russian",
+    "greek",
+    "spanish",
+    "french",
+    "italian",
+    "jamaican",
+    "indian",
+    "moroccan"
+  ],
+  "sample": 11999,
+  "knn_purity": {
+    "k": 15,
+    "tfidf": 0.5560407811762091,
+    "gemini_standardised": 0.5991888212906631,
+    "chance": 0.1000548765068145
+  }
+}
